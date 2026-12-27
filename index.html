@@ -53,8 +53,8 @@
       <option value="O-Level">O-Level (S1–S4)</option>
       <option value="A-Level">A-Level (S5–S6)</option>
     </select>
-    <button class="btn" onclick="signUp()">Create Account</button>
-    <button class="btn secondary" onclick="signIn()">Login</button>
+    <button class="btn" id="btnSignUp">Create Account</button>
+    <button class="btn secondary" id="btnSignIn">Login</button>
     <p id="authMsg" class="small"></p>
   </div>
 
@@ -74,7 +74,7 @@
       <h2>🔒 Full Access Locked</h2>
       <p>Pay via MTN MoMo / Airtel Money:</p>
       <p><strong>Monthly: 50,000 UGX</strong><br/><strong>Annual: 250,000 UGX</strong></p>
-      <p class="small">Send payment to: <strong>07XX XXX XXX</strong><br/>Then enter your MoMo reference and 6-digit activation code below.</p>
+      <p class="small">Send payment to: <strong>0784433810</strong><br/>Then enter your MoMo reference and 6-digit activation code below.</p>
       <input id="momoRef" placeholder="MoMo Reference (e.g. 20261227-001)" />
       <select id="payPlan">
         <option value="monthly">Monthly – 50,000 UGX</option>
@@ -158,75 +158,74 @@ const SUPABASE_URL = "https://juapxlnrozocekmynlvc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_vi-cOQeU7FDA9ylwEqbE3w_Je0rJ1x2";
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-let currentUser = null;
-let currentProfile = null;
-let currentTab = "Free Shorts";
+const $ = id => document.getElementById(id);
+let currentUser = null, currentProfile = null, currentTab = "Free Shorts";
+
+function msg(t) { $("authMsg").textContent = t; }
 
 function getDeviceId() {
   let id = localStorage.getItem("math_device_id");
-  if (!id) {
-    id = "dev_" + Math.random().toString(36).slice(2) + Date.now();
-    localStorage.setItem("math_device_id", id);
-  }
+  if (!id) { id = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("math_device_id", id); }
   return id;
 }
 
-async function init() {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (session?.user) loadUser(session.user);
-}
+$("btnSignUp").addEventListener("click", async () => {
+  msg("Creating account...");
+  const email = $("authEmail").value.trim();
+  const pass = $("authPass").value;
+  const name = $("authName").value.trim();
+  const phone = $("authPhone").value.trim();
+  const level = $("authLevel").value;
+  if (!email || !pass) return msg("Enter email and password.");
 
-supabase.auth.onAuthStateChange((_event, session) => {
-  if (session?.user) loadUser(session.user);
-  else showAuth();
+  const { data, error } = await supabase.auth.signUp({ email, password: pass });
+  if (error) return msg("Signup error: " + error.message);
+
+  if (data.user) {
+    const { error: pErr } = await supabase.from("profiles").insert({
+      id: data.user.id, full_name: name, phone, level, is_admin: false
+    });
+    if (pErr) msg("Profile note: " + pErr.message);
+  }
+  msg("Account created. Logging in...");
+  await doLogin(email, pass);
 });
 
-function showAuth() {
-  currentUser = null; currentProfile = null;
-  document.getElementById("authView").classList.remove("hidden");
-  document.getElementById("studentView").classList.add("hidden");
-  document.getElementById("adminView").classList.add("hidden");
+$("btnSignIn").addEventListener("click", async () => {
+  msg("Logging in...");
+  await doLogin($("authEmail").value.trim(), $("authPass").value);
+});
+
+async function doLogin(email, pass) {
+  if (!email || !pass) return msg("Enter email and password.");
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
+  if (error) return msg("Login error: " + error.message);
+  msg("Logged in!");
+  loadUser(data.user);
 }
 
 async function loadUser(user) {
   currentUser = user;
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single();
+  const { data: profile, error } = await supabase.from("profiles").select("*").eq("id", user.id).single();
+  if (error) return msg("Profile error: " + error.message);
   currentProfile = profile;
 
-  document.getElementById("authView").classList.add("hidden");
+  $("authView").classList.add("hidden");
 
   if (profile?.is_admin) {
-    document.getElementById("adminView").classList.remove("hidden");
+    $("adminView").classList.remove("hidden");
     loadAdminDashboard();
   } else {
-    document.getElementById("studentView").classList.remove("hidden");
+    $("studentView").classList.remove("hidden");
     checkSubscription();
   }
 }
 
-async function signUp() {
-  const email = authEmail.value.trim();
-  const pass = authPass.value;
-  const name = authName.value.trim();
-  const phone = authPhone.value.trim();
-  const level = authLevel.value;
-
-  const { data, error } = await supabase.auth.signUp({ email, password: pass });
-  if (error) return authMsg.textContent = error.message;
-
-  await supabase.from("profiles").insert({
-    id: data.user.id, full_name: name, phone, level, is_admin: false
-  });
-  authMsg.textContent = "Account created! Logging you in...";
-  signIn();
-}
-
-async function signIn() {
-  const { error } = await supabase.auth.signInWithPassword({
-    email: authEmail.value.trim(),
-    password: authPass.value
-  });
-  if (error) authMsg.textContent = error.message;
+function showAuth() {
+  currentUser = null; currentProfile = null;
+  $("authView").classList.remove("hidden");
+  $("studentView").classList.add("hidden");
+  $("adminView").classList.add("hidden");
 }
 
 async function logout() {
@@ -235,110 +234,92 @@ async function logout() {
 }
 
 async function checkSubscription() {
-  welcomeName.textContent = "Welcome, " + (currentProfile?.full_name || "Student");
+  $("welcomeName").textContent = "Welcome, " + (currentProfile?.full_name || "Student");
   const expired = !currentProfile?.sub_expires_at || new Date(currentProfile.sub_expires_at) < new Date();
   const active = currentProfile?.sub_status === "active" && !expired;
 
   const deviceId = getDeviceId();
   const { data: devices } = await supabase.from("devices").select("*").eq("user_id", currentUser.id);
-  
+
   if (active && devices.length > 0 && !devices.some(d => d.device_id === deviceId && d.approved)) {
-    subBadge.textContent = "⚠️ Device not approved. Requesting change...";
+    $("subBadge").textContent = "⚠️ Device not approved.";
     await supabase.from("device_requests").insert({ user_id: currentUser.id, new_device_id: deviceId });
-    lockSection.classList.remove("hidden");
-    contentSection.classList.add("hidden");
+    $("lockSection").classList.remove("hidden");
+    $("contentSection").classList.add("hidden");
     return;
   }
 
   if (!active) {
-    subBadge.textContent = "Inactive Subscription";
-    lockSection.classList.remove("hidden");
-    contentSection.classList.add("hidden");
+    $("subBadge").textContent = "Inactive Subscription";
+    $("lockSection").classList.remove("hidden");
+    $("contentSection").classList.add("hidden");
   } else {
-    subBadge.textContent = "✅ Active until " + new Date(currentProfile.sub_expires_at).toLocaleDateString();
-    lockSection.classList.add("hidden");
-    contentSection.classList.remove("hidden");
+    $("subBadge").textContent = "✅ Active until " + new Date(currentProfile.sub_expires_at).toLocaleDateString();
+    $("lockSection").classList.add("hidden");
+    $("contentSection").classList.remove("hidden");
     loadContent(currentTab);
   }
   loadContent("Free Shorts");
 }
 
 async function submitPaymentAndCode() {
-  const ref = momoRef.value.trim();
-  const plan = payPlan.value;
-  const code = sixCode.value.trim();
+  const ref = $("momoRef").value.trim();
+  const plan = $("payPlan").value;
+  const code = $("sixCode").value.trim();
+  if (!ref || code.length !== 6) return $("payMsg").textContent = "Enter MoMo reference and 6-digit code.";
 
-  if (!ref || code.length !== 6) return payMsg.textContent = "Enter MoMo reference and 6-digit code.";
+  const { data: codeRow } = await supabase.from("activation_codes").select("*").eq("code", code).eq("is_used", false).single();
+  if (!codeRow) return $("payMsg").textContent = "Invalid or used code.";
 
-  const { data: codeRow } = await supabase.from("activation_codes")
-    .select("*").eq("code", code).eq("is_used", false).single();
-
-  if (!codeRow) return payMsg.textContent = "Invalid or already used activation code.";
-
-  await supabase.from("activation_codes").update({
-    is_used: true, used_by: currentUser.id, locked_device_id: getDeviceId()
-  }).eq("id", codeRow.id);
-
-  await supabase.from("devices").upsert({
-    user_id: currentUser.id, device_id: getDeviceId(), device_name: navigator.userAgent.slice(0,40), approved: true
-  });
-
-  await supabase.from("payments").insert({
-    user_id: currentUser.id, momo_reference: ref,
-    amount_ugx: plan === "monthly" ? 50000 : 250000,
-    plan, status: "pending"
-  });
-
-  payMsg.textContent = "Submitted! Waiting for admin verification.";
+  await supabase.from("activation_codes").update({ is_used: true, used_by: currentUser.id, locked_device_id: getDeviceId() }).eq("id", codeRow.id);
+  await supabase.from("devices").upsert({ user_id: currentUser.id, device_id: getDeviceId(), device_name: navigator.userAgent.slice(0,40), approved: true });
+  await supabase.from("payments").insert({ user_id: currentUser.id, momo_reference: ref, amount_ugx: plan === "monthly" ? 50000 : 250000, plan, status: "pending" });
+  $("payMsg").textContent = "Submitted! Waiting for admin verification.";
 }
 
 async function loadContent(category) {
   currentTab = category;
   const { data: vids } = await supabase.from("videos").select("*").eq("category", category).order("created_at", { ascending: false });
   const { data: notes } = await supabase.from("notes").select("*").eq("category", category).order("created_at", { ascending: false });
-
   let html = "";
   (vids || []).forEach(v => {
-    html += `<div class="card"><h4>🎬 ${v.title}</h4><p class="small">${v.level || ""}</p>
-      <iframe class="video-frame" src="${v.video_url}" allowfullscreen></iframe></div>`;
+    html += `<div class="card"><h4>🎬 ${v.title}</h4><p class="small">${v.level || ""}</p><iframe class="video-frame" src="${v.video_url}" allowfullscreen></iframe></div>`;
   });
   (notes || []).forEach(n => {
-    html += `<div class="card"><h4>📜 ${n.title}</h4><p class="small">${n.level || ""}</p>
-      <a href="${n.file_url}" target="_blank" style="color:var(--gold)">Open Notes PDF</a></div>`;
+    html += `<div class="card"><h4>📜 ${n.title}</h4><p class="small">${n.level || ""}</p><a href="${n.file_url}" target="_blank" style="color:var(--gold)">Open Notes PDF</a></div>`;
   });
-  contentList.innerHTML = html || "<p class='small'>No content uploaded yet.</p>";
+  $("contentList").innerHTML = html || "<p class='small'>No content uploaded yet.</p>";
 }
 
 function showTab(cat, btn) {
   document.querySelectorAll("#navTabs button").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   if (cat !== "Free Shorts" && (!currentProfile?.sub_status || currentProfile.sub_status !== "active")) {
-    lockSection.classList.remove("hidden");
+    $("lockSection").classList.remove("hidden");
     return;
   }
   loadContent(cat);
 }
 
-// ================= ADMIN FUNCTIONS =================
 async function loadAdminDashboard() {
   const { data: profiles } = await supabase.from("profiles").select("*");
   const { data: payments } = await supabase.from("payments").select("*");
   const { data: videos } = await supabase.from("videos").select("*");
   const { data: requests } = await supabase.from("device_requests").select("*").eq("status","pending");
 
-  statStudents.textContent = profiles.filter(p => !p.is_admin).length;
-  statSubs.textContent = profiles.filter(p => p.sub_status === "active").length;
-  statPay.textContent = payments.filter(p => p.status === "verified").reduce((a,b)=>a+b.amount_ugx,0).toLocaleString();
-  statVideos.textContent = videos.length;
+  $("statStudents").textContent = (profiles || []).filter(p => !p.is_admin).length;
+  $("statSubs").textContent = (profiles || []).filter(p => p.sub_status === "active").length;
+  $("statPay").textContent = (payments || []).filter(p => p.status === "verified").reduce((a,b)=>a+b.amount_ugx,0).toLocaleString();
+  $("statVideos").textContent = (videos || []).length;
 
-  pendingPayments.innerHTML = payments.filter(p => p.status === "pending").map(p => `
+  $("pendingPayments").innerHTML = (payments || []).filter(p => p.status === "pending").map(p => `
     <div class="card">
       <strong>Ref: ${p.momo_reference}</strong><br/>
       <span class="small">Plan: ${p.plan} | Amount: ${p.amount_ugx} UGX</span><br/>
       <button class="btn green" onclick="verifyPayment(${p.id}, '${p.user_id}', '${p.plan}')">Verify & Activate</button>
     </div>`).join("") || "<p class='small'>No pending payments.</p>";
 
-  deviceRequests.innerHTML = requests.map(r => `
+  $("deviceRequests").innerHTML = (requests || []).map(r => `
     <div class="card">
       <span class="small">User: ${r.user_id}<br/>New Device: ${r.new_device_id}</span><br/>
       <button class="btn green" onclick="approveDevice(${r.id}, '${r.user_id}', '${r.new_device_id}')">Approve Device</button>
@@ -348,7 +329,6 @@ async function loadAdminDashboard() {
 async function verifyPayment(payId, userId, plan) {
   const days = plan === "monthly" ? 30 : 365;
   const expires = new Date(Date.now() + days * 86400000).toISOString();
-
   await supabase.from("payments").update({ status: "verified" }).eq("id", payId);
   await supabase.from("profiles").update({ sub_status: "active", sub_plan: plan, sub_expires_at: expires }).eq("id", userId);
   alert("Payment verified and student activated!");
@@ -364,19 +344,17 @@ async function approveDevice(reqId, userId, deviceId) {
 
 async function generateCode() {
   const code = Math.floor(100000 + Math.random() * 900000).toString();
-  const plan = codePlan.value;
+  const plan = $("codePlan").value;
   const days = plan === "monthly" ? 30 : 365;
-  const { error } = await supabase.from("activation_codes").insert({
-    code, plan, duration_days: days, assigned_email: codeEmail.value.trim() || null
-  });
-  if (error) return genCodeMsg.textContent = error.message;
-  genCodeMsg.innerHTML = `✅ Code generated: <strong style="font-size:20px;color:var(--gold)">${code}</strong>`;
+  const { error } = await supabase.from("activation_codes").insert({ code, plan, duration_days: days, assigned_email: $("codeEmail").value.trim() || null });
+  if (error) return $("genCodeMsg").textContent = error.message;
+  $("genCodeMsg").innerHTML = `✅ Code generated: <strong style="font-size:20px;color:var(--gold)">${code}</strong>`;
 }
 
 async function addVideo() {
   const { error } = await supabase.from("videos").insert({
-    title: vidTitle.value.trim(), category: vidCategory.value,
-    level: vidLevel.value.trim(), video_url: vidUrl.value.trim(), is_free: vidFree.checked
+    title: $("vidTitle").value.trim(), category: $("vidCategory").value,
+    level: $("vidLevel").value.trim(), video_url: $("vidUrl").value.trim(), is_free: $("vidFree").checked
   });
   if (error) return alert(error.message);
   alert("Video saved!"); loadAdminDashboard();
@@ -384,14 +362,17 @@ async function addVideo() {
 
 async function addNote() {
   const { error } = await supabase.from("notes").insert({
-    title: noteTitle.value.trim(), category: noteCategory.value,
-    level: noteLevel.value.trim(), file_url: noteUrl.value.trim(), is_free: noteFree.checked
+    title: $("noteTitle").value.trim(), category: $("noteCategory").value,
+    level: $("noteLevel").value.trim(), file_url: $("noteUrl").value.trim(), is_free: $("noteFree").checked
   });
   if (error) return alert(error.message);
   alert("Note saved!");
 }
 
-init();
+(async () => {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.user) loadUser(session.user);
+})();
 </script>
 </body>
 </html>
