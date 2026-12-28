@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,684 +6,380 @@
 <meta name="theme-color" content="#081326">
 <title>Mathnasium UG – Tr Lawrence Math</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root {
-  --navy:#081326;
-  --panel:#11223e;
-  --panel2:#0d1b32;
-  --gold:#f5b301;
-  --blue:#1e6091;
-  --green:#00c853;
-  --red:#ff6b6b;
-  --muted:#b9c6d8;
-  --line:#294365;
-}
-* { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
-body { margin:0; background:var(--navy); color:#fff; }
-header {
-  background:linear-gradient(135deg,#0b1b36,#122b54);
-  padding:18px 16px;
-  border-bottom:2px solid var(--gold);
-}
-header h1 { margin:0; color:var(--gold); font-size:clamp(19px,4vw,25px); }
-header p { margin:5px 0 0; color:#d9e3f2; font-size:13px; }
-main { max-width:980px; margin:auto; padding:16px; }
-.card {
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:16px;
-  margin:0 0 14px;
-}
-h2,h3 { margin-top:0; }
-h2 { color:var(--gold); font-size:21px; }
-h3 { font-size:17px; }
-label { display:block; margin:11px 0 5px; font-size:13px; color:#dce6f5; }
-input,select,textarea {
-  width:100%;
-  padding:12px;
-  border-radius:9px;
-  border:1px solid #36547a;
-  background:#09172c;
-  color:#fff;
-  font-size:15px;
-}
-textarea { min-height:76px; resize:vertical; }
-button {
-  border:0;
-  border-radius:9px;
-  padding:11px 14px;
-  font-size:14px;
-  font-weight:750;
-  cursor:pointer;
-}
-button:disabled { opacity:.55; cursor:not-allowed; }
-.btn { width:100%; margin-top:10px; background:var(--gold); color:#081326; }
-.btn.secondary { background:#25466f; color:white; }
-.btn.green { background:var(--green); color:#062313; }
-.btn.danger { background:#8d2633; color:white; }
-.actions { display:flex; gap:8px; flex-wrap:wrap; }
-.actions button { flex:1; }
-.hidden { display:none !important; }
-.small { font-size:12px; color:var(--muted); line-height:1.5; }
-.message {
-  margin-top:10px;
-  padding:10px;
-  border-radius:8px;
-  background:#0a192f;
-  color:#dce8f8;
-  white-space:pre-wrap;
-  font-size:13px;
-}
-.message.error { border:1px solid #a83d4a; color:#ffd4d4; }
-.message.ok { border:1px solid #247a4a; color:#c9ffdc; }
-.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; }
-.stat { background:linear-gradient(135deg,#0d3b66,#1e6091); border-radius:12px; padding:13px; }
-.stat span { display:block; font-size:12px; color:#d8e8f7; }
-.stat strong { display:block; font-size:24px; margin-top:5px; }
-.nav { display:flex; gap:8px; overflow-x:auto; padding:2px 0 12px; }
-.nav button { white-space:nowrap; background:#11223e; color:#fff; border:1px solid var(--line); }
-.nav button.active { background:var(--gold); color:#081326; }
-.lesson { background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:14px; margin:10px 0; }
-.lesson h3 { margin:0 0 5px; color:#ffcf4d; }
-.lesson video { width:100%; max-height:460px; border-radius:9px; margin-top:10px; background:#000; }
-.lesson iframe { width:100%; height:480px; border:0; margin-top:10px; background:white; border-radius:8px; }
-.pill { display:inline-block; padding:3px 8px; border-radius:20px; background:#25466f; color:#e6f1ff; font-size:11px; margin:4px 4px 0 0; }
-.row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.row button { width:auto; white-space:nowrap; }
-hr { border:0; border-top:1px solid var(--line); margin:16px 0; }
-footer { text-align:center; color:#8295ad; font-size:12px; padding:22px; }
-@media(max-width:520px) {
-  main { padding:11px; }
-  .card { padding:13px; }
-  .row.mobile-stack { align-items:flex-start; flex-direction:column; }
-  .row.mobile-stack button { width:100%; }
-}
+:root{--navy:#081326;--panel:#11223e;--panel2:#0d1b32;--gold:#f5b301;--blue:#1e6091;--green:#00c853;--red:#ff6b6b;--muted:#b9c6d8;--line:#294365}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{margin:0;background:var(--navy);color:#fff}
+header{background:linear-gradient(135deg,#0b1b36,#122b54);padding:18px 16px;border-bottom:2px solid var(--gold)}
+header h1{margin:0;color:var(--gold);font-size:clamp(19px,4vw,25px)}
+header p{margin:5px 0 0;color:#d9e3f2;font-size:13px}
+main{max-width:980px;margin:auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+h2,h3{margin-top:0}h2{color:var(--gold);font-size:21px}h3{font-size:17px}
+label{display:block;margin:11px 0 5px;font-size:13px;color:#dce6f5}
+input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #36547a;background:#09172c;color:#fff;font-size:15px}
+textarea{min-height:76px;resize:vertical}
+button{border:0;border-radius:9px;padding:11px 14px;font-size:14px;font-weight:750;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.btn{width:100%;margin-top:10px;background:var(--gold);color:#081326}
+.btn.secondary{background:#25466f;color:white}
+.btn.green{background:var(--green);color:#062313}
+.btn.danger{background:#8d2633;color:white}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+.hidden{display:none!important}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+.message{margin-top:10px;padding:10px;border-radius:8px;background:#0a192f;color:#dce8f8;white-space:pre-wrap;font-size:13px}
+.message.error{border:1px solid #a83d4a;color:#ffd4d4}
+.message.ok{border:1px solid #247a4a;color:#c9ffdc}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stat{background:linear-gradient(135deg,#0d3b66,#1e6091);border-radius:12px;padding:13px}
+.stat span{display:block;font-size:12px;color:#d8e8f7}.stat strong{display:block;font-size:24px;margin-top:5px}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}
+.nav button{white-space:nowrap;background:#11223e;color:#fff;border:1px solid var(--line)}
+.nav button.active{background:var(--gold);color:#081326}
+.lesson{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.lesson h3{margin:0 0 5px;color:#ffcf4d}
+.lesson video{width:100%;max-height:460px;border-radius:9px;margin-top:10px;background:#000}
+.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#25466f;color:#e6f1ff;font-size:11px;margin:4px 4px 0 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.row button{width:auto;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+footer{text-align:center;color:#8295ad;font-size:12px;padding:22px}
+@media(max-width:520px){main{padding:11px}.card{padding:13px}.row.mobile-stack{align-items:flex-start;flex-direction:column}.row.mobile-stack button{width:100%}}
 </style>
 </head>
-
 <body>
-
 <header>
   <h1>Mathnasium UG – Tr Lawrence Math</h1>
   <p>Learn. Practise. Excel.</p>
 </header>
-
 <main>
-
-<section id="authView" class="card">
-  <h2>Student Login / Sign Up</h2>
-  <p class="small">Create your student account or log in to continue. Use the owner account to open the administration dashboard.</p>
-
-  <label for="authEmail">Email address</label>
-  <input id="authEmail" type="email" autocomplete="username" placeholder="you@example.com">
-
-  <label for="authPass">Password</label>
-  <input id="authPass" type="password" autocomplete="current-password" placeholder="Password">
-
-  <div id="signupFields">
-    <label for="authName">Full name (for new students)</label>
-    <input id="authName" type="text" autocomplete="name" placeholder="Full name">
-
-    <label for="authLevel">Study level</label>
-    <select id="authLevel">
-      <option value="O-Level">O-Level (S1–S4)</option>
-      <option value="A-Level">A-Level (S5–S6)</option>
-    </select>
-  </div>
-
-  <div class="actions">
-    <button class="btn" id="btnSignUp">Create Student Account</button>
-    <button class="btn secondary" id="btnSignIn">Login</button>
-  </div>
-
-  <div id="authMsg" class="message" role="status">Enter your details to continue.</div>
-  <p class="small">If email confirmation is enabled in Supabase, confirm your email before logging in.</p>
-</section>
-
-<section id="appView" class="hidden">
-
-  <div class="card row mobile-stack">
-    <div>
-      <strong id="welcomeName">Welcome</strong>
-      <div id="accountRole" class="small"></div>
-      <div id="subStatus" class="small"></div>
+  <section id="authView" class="card">
+    <h2>Student Login / Sign Up</h2>
+    <p class="small">Create your student account or log in to continue. Use the owner account to open the administration dashboard.</p>
+    <label for="authEmail">Email address</label>
+    <input id="authEmail" type="email" autocomplete="username" placeholder="you@example.com">
+    <label for="authPass">Password</label>
+    <input id="authPass" type="password" autocomplete="current-password" placeholder="Password">
+    <div id="signupFields">
+      <label for="authName">Full name (for new students)</label>
+      <input id="authName" type="text" autocomplete="name" placeholder="Full name">
+      <label for="authLevel">Study level</label>
+      <select id="authLevel"><option value="O-Level">O-Level (S1–S4)</option><option value="A-Level">A-Level (S5–S6)</option></select>
     </div>
-    <button class="btn secondary" id="btnLogout">Logout</button>
-  </div>
-
-  <section id="studentView" class="hidden">
-
-    <div id="subscriptionNotice" class="card">
-      <h2>Subscription access</h2>
-      <p id="subscriptionText" class="small">Checking your subscription…</p>
-      <p class="small">If you have an activation code, enter it below.</p>
-
-      <label for="activationCode">Six-digit activation code</label>
-      <input id="activationCode" inputmode="numeric" maxlength="6" placeholder="123456">
-
-      <button class="btn" id="btnRedeem">Redeem Code</button>
-      <div id="redeemMsg" class="message" role="status"></div>
+    <div class="actions">
+      <button class="btn" id="btnSignUp">Create Student Account</button>
+      <button class="btn secondary" id="btnSignIn">Login</button>
     </div>
-
-    <div class="card">
-      <h2>Learning Library</h2>
-      <p class="small">Free preview items and paid lessons available to your account appear here.</p>
-
-      <div class="nav" id="studentTabs">
-        <button class="active" data-course="All">All lessons</button>
-        <button data-course="Free Shorts">Free Shorts</button>
-        <button data-course="O-Level">O-Level</button>
-        <button data-course="A-Level Pure">A-Level Pure</button>
-        <button data-course="A-Level Applied">A-Level Applied</button>
-      </div>
-
-      <div id="studentLessons"><p class="small">Loading lessons…</p></div>
-    </div>
+    <button class="btn secondary" id="btnForgotPassword" type="button">Forgot Password?</button>
+    <div id="authMsg" class="message" role="status">Enter your details to continue.</div>
+    <p class="small">If email confirmation is enabled in Supabase, confirm your email before logging in.</p>
   </section>
 
-  <section id="ownerView" class="hidden">
-    <h2>👑 Owner Dashboard</h2>
-
-    <div class="grid">
-      <div class="stat">
-        <span>Lesson records</span>
-        <strong id="statLessons">0</strong>
-      </div>
-      <div class="stat">
-        <span>Active subscriptions</span>
-        <strong id="statSubs">—</strong>
-      </div>
-      <div class="stat">
-        <span>Storage bucket</span>
-        <strong style="font-size:16px">Private</strong>
-      </div>
-    </div>
-
-    <div class="card" style="margin-top:14px">
-      <h3>Upload a lesson file</h3>
-      <p class="small">Upload a PDF or video file. Files are stored in the private lesson-files bucket.</p>
-
-      <label for="lessonCourse">Course / category</label>
-      <select id="lessonCourse">
-        <option>Free Shorts</option>
-        <option>O-Level</option>
-        <option>A-Level Pure</option>
-        <option>A-Level Applied</option>
-      </select>
-
-      <label for="lessonTitle">Lesson title</label>
-      <input id="lessonTitle" maxlength="160" placeholder="e.g. Introduction to Algebra">
-
-      <label for="lessonDescription">Description (optional)</label>
-      <textarea id="lessonDescription" maxlength="1000" placeholder="Brief lesson description"></textarea>
-
-      <label for="lessonKind">File type</label>
-      <select id="lessonKind">
-        <option value="note">PDF note</option>
-        <option value="video">Video file (MP4/WebM)</option>
-      </select>
-
-      <label for="lessonFile">Choose file</label>
-      <input id="lessonFile" type="file" accept=".pdf,application/pdf,video/mp4,video/webm,video/quicktime">
-
-      <p class="small">Choose a reasonably sized file and check your Supabase Storage file-size limit.</p>
-
-      <button class="btn" id="btnUpload">Upload and Save Lesson</button>
-      <div id="uploadMsg" class="message" role="status"></div>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <h3 style="margin:0">Manage lessons</h3>
-        <button class="btn secondary" id="btnRefreshOwner">Refresh</button>
-      </div>
-      <div id="ownerLessons"><p class="small">Loading lessons…</p></div>
-    </div>
+  <section id="resetPasswordView" class="card hidden">
+    <h2>Choose a New Password</h2>
+    <p class="small">Enter and confirm your new password to restore access to your Mathnasium UG account.</p>
+    <label for="newPassword">New password</label>
+    <input id="newPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+    <label for="confirmNewPassword">Confirm new password</label>
+    <input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="Enter the password again">
+    <button class="btn" id="btnSaveNewPassword" type="button">Save New Password</button>
+    <div id="resetMsg" class="message" role="status">Enter your new password.</div>
   </section>
-</section>
 
+  <section id="appView" class="hidden">
+    <div class="card row mobile-stack">
+      <div><strong id="welcomeName">Welcome</strong><div id="accountRole" class="small"></div><div id="subStatus" class="small"></div></div>
+      <button class="btn secondary" id="btnLogout">Logout</button>
+    </div>
+
+    <section id="studentView" class="hidden">
+      <div id="subscriptionNotice" class="card">
+        <h2>Subscription access</h2>
+        <p id="subscriptionText" class="small">Checking your subscription…</p>
+        <p class="small">If you have been given an activation code, enter it below. The code redemption function must be configured in your Supabase project.</p>
+        <label for="activationCode">Six-digit activation code</label>
+        <input id="activationCode" inputmode="numeric" maxlength="6" placeholder="123456">
+        <button class="btn" id="btnRedeem">Redeem Code</button>
+        <div id="redeemMsg" class="message" role="status"></div>
+      </div>
+      <div class="card">
+        <h2>Learning Library</h2>
+        <p class="small">Free preview items, if any, and paid lessons available to your account appear here.</p>
+        <div class="nav" id="studentTabs">
+          <button class="active" data-course="All">All lessons</button>
+          <button data-course="Free Shorts">Free Shorts</button>
+          <button data-course="O-Level">O-Level</button>
+          <button data-course="A-Level Pure">A-Level Pure</button>
+          <button data-course="A-Level Applied">A-Level Applied</button>
+        </div>
+        <div id="studentLessons"><p class="small">Loading lessons…</p></div>
+      </div>
+    </section>
+
+    <section id="ownerView" class="hidden">
+      <h2>👑 Owner Dashboard</h2>
+      <div class="grid">
+        <div class="stat"><span>Lesson records</span><strong id="statLessons">0</strong></div>
+        <div class="stat"><span>Active subscriptions</span><strong id="statSubs">—</strong></div>
+        <div class="stat"><span>Storage bucket</span><strong style="font-size:16px">Private</strong></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>Upload a lesson file</h3>
+        <p class="small">Upload a PDF or video file. The file is stored in the private <strong>lesson-files</strong> bucket; lesson details are saved in the <strong>lessons</strong> table.</p>
+        <label for="lessonCourse">Course / category</label>
+        <select id="lessonCourse">
+          <option>Free Shorts</option><option>O-Level</option><option>A-Level Pure</option><option>A-Level Applied</option>
+        </select>
+        <label for="lessonTitle">Lesson title</label>
+        <input id="lessonTitle" maxlength="160" placeholder="e.g. Introduction to Algebra">
+        <label for="lessonDescription">Description (optional)</label>
+        <textarea id="lessonDescription" maxlength="1000" placeholder="Brief lesson description"></textarea>
+        <label for="lessonKind">File type</label>
+        <select id="lessonKind"><option value="note">PDF note</option><option value="video">Video file (MP4/WebM)</option></select>
+        <label for="lessonFile">Choose file</label>
+        <input id="lessonFile" type="file" accept=".pdf,application/pdf,video/mp4,video/webm,video/quicktime">
+        <p class="small">Choose a reasonably sized file and check your Supabase Storage file-size limit. Avoid uploading copyrighted material unless you have permission.</p>
+        <button class="btn" id="btnUpload">Upload and Save Lesson</button>
+        <div id="uploadMsg" class="message" role="status"></div>
+      </div>
+      <div class="card">
+        <div class="row"><h3 style="margin:0">Manage lessons</h3><button class="btn secondary" id="btnRefreshOwner">Refresh</button></div>
+        <div id="ownerLessons"><p class="small">Loading lessons…</p></div>
+      </div>
+    </section>
+  </section>
 </main>
-
 <footer>Mathnasium UG – Tr Lawrence Math</footer>
 
 <script>
 (() => {
-"use strict";
+  "use strict";
 
-/* SUPABASE SETTINGS */
+  const SUPABASE_URL = "https://gvxeojmmlqfaxzmjkbzs.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vi-cOQeU7FDA9ylwEqbE3w_Je0rJ1x2";
+  const BUCKET = "lesson-files";
+  const SIGNED_URL_SECONDS = 3600;
 
-const SUPABASE_URL = "https://gvxeojmmlqfaxzmjkbzs.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vi-cOQeU7FDA9ylwEqbE3w_Je0rJ1x2";
-const BUCKET = "lesson-files";
-const SIGNED_URL_SECONDS = 3600;
-const MAX_FILE_SIZE = 150 * 1024 * 1024;
+  const el = id => document.getElementById(id);
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  let currentUser = null;
+  let currentProfile = null;
+  let currentSubscription = null;
+  let selectedCourse = "All";
+  let cachedLessons = [];
+  let recoverySessionActive = false;
 
-const el = id => document.getElementById(id);
-
-if (!window.supabase) {
-  el("authMsg").textContent = "Supabase could not load. Check your internet connection and reload the page.";
-  el("authMsg").className = "message error";
-  return;
-}
-
-const client = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
-
-let currentUser = null;
-let currentProfile = null;
-let currentSubscription = null;
-let selectedCourse = "All";
-let cachedLessons = [];
-
-/* GENERAL HELPERS */
-
-function setMessage(id, message, type = "") {
-  const node = el(id);
-  node.textContent = message || "";
-  node.className = "message" + (type ? " " + type : "");
-}
-
-function show(id) {
-  el(id).classList.remove("hidden");
-}
-
-function hide(id) {
-  el(id).classList.add("hidden");
-}
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[ch]);
-}
-
-function safeFileName(name) {
-  return name.normalize("NFKD")
-    .replace(/[^\w.\-]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .slice(-120) || "lesson-file";
-}
-
-function isActive(sub) {
-  if (!sub) return false;
-  const now = Date.now();
-  return new Date(sub.starts_at).getTime() <= now &&
-    new Date(sub.expires_at).getTime() > now;
-}
-
-/* PROFILE AND SUBSCRIPTION */
-
-async function getProfile(user) {
-  const { data, error } = await client
-    .from("profiles")
-    .select("id, role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (error) {
-    throw new Error("Could not read your profile: " + error.message);
+  function setMessage(id, message, type = "") {
+    const node = el(id);
+    node.textContent = message || "";
+    node.className = "message" + (type ? " " + type : "");
+  }
+  function show(id) { el(id).classList.remove("hidden"); }
+  function hide(id) { el(id).classList.add("hidden"); }
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[ch]);
+  }
+  function safeFileName(name) {
+    return name.normalize("NFKD").replace(/[^\w.\-]+/g, "_").replace(/^_+|_+$/g, "").slice(-120) || "lesson-file";
+  }
+  function isActive(sub) {
+    if (!sub) return false;
+    const now = Date.now();
+    return new Date(sub.starts_at).getTime() <= now && new Date(sub.expires_at).getTime() > now;
   }
 
-  if (data) return data;
+  async function getProfile(user) {
+    const { data, error } = await client.from("profiles").select("id, role").eq("id", user.id).maybeSingle();
+    if (error) throw new Error("Could not read your profile: " + error.message);
+    if (data) return data;
 
-  const { data: created, error: insertError } = await client
-    .from("profiles")
-    .insert({ id:user.id, role:"student" })
-    .select("id, role")
-    .single();
-
-  if (insertError) {
-    throw new Error(
-      "Your profile has not been created. Check your profiles table and signup trigger. " +
-      insertError.message
-    );
+    // Safe fallback for a newly registered student if the project's profile
+    // insert policy allows self-registration. It never assigns owner status.
+    const { data: created, error: insertError } = await client
+      .from("profiles").insert({ id: user.id, role: "student" }).select("id, role").single();
+    if (insertError) throw new Error("Your profile has not been created. Ask the site owner to check the profiles table and signup trigger. " + insertError.message);
+    return created;
   }
 
-  return created;
-}
-
-async function getSubscription(userId) {
-  const { data, error } = await client
-    .from("subscriptions")
-    .select("id, starts_at, expires_at")
-    .eq("user_id", userId)
-    .gt("expires_at", new Date().toISOString())
-    .lte("starts_at", new Date().toISOString())
-    .order("expires_at", { ascending:false })
-    .limit(1);
-
-  if (error) {
-    throw new Error("Could not check subscription: " + error.message);
+  async function getSubscription(userId) {
+    const { data, error } = await client.from("subscriptions")
+      .select("id, starts_at, expires_at")
+      .eq("user_id", userId)
+      .gt("expires_at", new Date().toISOString())
+      .lte("starts_at", new Date().toISOString())
+      .order("expires_at", { ascending: false })
+      .limit(1);
+    if (error) throw new Error("Could not check subscription: " + error.message);
+    return data?.[0] || null;
   }
 
-  return data?.[0] || null;
-}
+  async function enterApp(user) {
+    currentUser = user;
+    try {
+      currentProfile = await getProfile(user);
+      hide("authView");
+      show("appView");
+      el("welcomeName").textContent = user.email || "Welcome";
+      el("accountRole").textContent = currentProfile.role === "owner" ? "Owner account" : "Student account";
 
-/* ENTER AND EXIT DASHBOARD */
-
-async function enterApp(user) {
-  currentUser = user;
-
-  try {
-    currentProfile = await getProfile(user);
-
-    hide("authView");
-    show("appView");
-
-    el("welcomeName").textContent = user.email || "Welcome";
-    el("accountRole").textContent =
-      currentProfile.role === "owner" ? "Owner account" : "Student account";
-
-    if (currentProfile.role === "owner") {
-      show("ownerView");
-      hide("studentView");
-      el("subStatus").textContent = "Owner access";
-      await loadOwnerDashboard();
-    } else {
-      hide("ownerView");
-      show("studentView");
-
-      currentSubscription = await getSubscription(user.id);
-      updateSubscriptionDisplay();
-      await loadStudentLessons();
+      if (currentProfile.role === "owner") {
+        show("ownerView"); hide("studentView");
+        el("subStatus").textContent = "Owner access";
+        await loadOwnerDashboard();
+      } else {
+        hide("ownerView"); show("studentView");
+        currentSubscription = await getSubscription(user.id);
+        updateSubscriptionDisplay();
+        await loadStudentLessons();
+      }
+    } catch (error) {
+      setMessage("authMsg", error.message, "error");
+      await client.auth.signOut();
+      resetViews();
     }
-  } catch (error) {
-    setMessage("authMsg", error.message, "error");
-    await client.auth.signOut();
+  }
+
+  function resetViews() {
+    currentUser = null; currentProfile = null; currentSubscription = null;
+    show("authView"); hide("resetPasswordView"); hide("appView"); hide("ownerView"); hide("studentView");
+  }
+
+  async function requestPasswordReset() {
+    const email = el("authEmail").value.trim();
+    if (!email) return setMessage("authMsg", "Enter your email address first, then tap Forgot Password.", "error");
+    setMessage("authMsg", "Sending password reset email…");
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) return setMessage("authMsg", "Could not send reset email: " + error.message, "error");
+    setMessage("authMsg", "Password reset email sent to " + email + ". Open the newest email and tap its reset link.", "ok");
+  }
+
+  async function saveNewPassword() {
+    const password = el("newPassword").value;
+    const confirmation = el("confirmNewPassword").value;
+    if (password.length < 8) return setMessage("resetMsg", "Use at least 8 characters for your new password.", "error");
+    if (password !== confirmation) return setMessage("resetMsg", "The two passwords do not match.", "error");
+    setMessage("resetMsg", "Saving your new password…");
+    const { data, error } = await client.auth.updateUser({ password });
+    if (error) return setMessage("resetMsg", "Password update failed: " + error.message, "error");
+    recoverySessionActive = false;
+    el("newPassword").value = "";
+    el("confirmNewPassword").value = "";
+    hide("resetPasswordView");
+    if (data.user) {
+      setMessage("authMsg", "Your password has been changed. You can now log in with your new password.", "ok");
+      await client.auth.signOut();
+      resetViews();
+      setMessage("authMsg", "Your password has been changed successfully. Log in using your new password.", "ok");
+    }
+  }
+
+  function showPasswordRecovery() {
+    recoverySessionActive = true;
+    hide("authView");
+    hide("appView");
+    show("resetPasswordView");
+    setMessage("resetMsg", "Recovery link accepted. Choose a new password.", "ok");
+  }
+
+  function updateSubscriptionDisplay() {
+    const active = isActive(currentSubscription);
+    el("subStatus").textContent = active
+      ? "Subscription active until " + new Date(currentSubscription.expires_at).toLocaleDateString()
+      : "No active subscription";
+    el("subscriptionText").textContent = active
+      ? "Your subscription is active until " + new Date(currentSubscription.expires_at).toLocaleString() + "."
+      : "Your account does not currently have an active subscription. You can still view lessons explicitly placed in the Free Shorts category.";
+  }
+
+  async function signUp() {
+    const email = el("authEmail").value.trim();
+    const password = el("authPass").value;
+    const name = el("authName").value.trim();
+    if (!email || !password) return setMessage("authMsg", "Enter your email and password.", "error");
+    if (password.length < 8) return setMessage("authMsg", "Use a password with at least 8 characters.", "error");
+    if (!name) return setMessage("authMsg", "Enter your full name.", "error");
+    setMessage("authMsg", "Creating your student account…");
+    const { data, error } = await client.auth.signUp({
+      email, password,
+      options: { data: { full_name: name, study_level: el("authLevel").value } }
+    });
+    if (error) return setMessage("authMsg", "Signup failed: " + error.message, "error");
+    if (data.session && data.user) {
+      await enterApp(data.user);
+    } else {
+      setMessage("authMsg", "Account created. Check your email for the confirmation link, then return here and log in.", "ok");
+    }
+  }
+
+  async function signIn() {
+    const email = el("authEmail").value.trim();
+    const password = el("authPass").value;
+    if (!email || !password) return setMessage("authMsg", "Enter your email and password.", "error");
+    setMessage("authMsg", "Logging in…");
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) return setMessage("authMsg", "Login failed: " + error.message, "error");
+    await enterApp(data.user);
+  }
+
+  async function signOut() {
+    const { error } = await client.auth.signOut();
+    if (error) setMessage("authMsg", error.message, "error");
     resetViews();
   }
-}
 
-function resetViews() {
-  currentUser = null;
-  currentProfile = null;
-  currentSubscription = null;
-  cachedLessons = [];
-
-  show("authView");
-  hide("appView");
-  hide("ownerView");
-  hide("studentView");
-}
-
-function updateSubscriptionDisplay() {
-  const active = isActive(currentSubscription);
-
-  el("subStatus").textContent = active
-    ? "Subscription active until " +
-      new Date(currentSubscription.expires_at).toLocaleDateString()
-    : "No active subscription";
-
-  el("subscriptionText").textContent = active
-    ? "Your subscription is active until " +
-      new Date(currentSubscription.expires_at).toLocaleString() + "."
-    : "You do not currently have an active subscription. You can still view lessons placed in Free Shorts.";
-}
-
-/* SIGN UP AND LOGIN */
-
-async function signUp() {
-  const email = el("authEmail").value.trim();
-  const password = el("authPass").value;
-  const name = el("authName").value.trim();
-
-  if (!email || !password) {
-    return setMessage("authMsg", "Enter your email and password.", "error");
+  async function fetchLessons() {
+    const { data, error } = await client.from("lessons")
+      .select("id, course, title, description, kind, storage_path, file_name, created_at")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error("Could not load lessons: " + error.message);
+    return data || [];
   }
 
-  if (password.length < 8) {
-    return setMessage("authMsg", "Use a password with at least 8 characters.", "error");
+  async function signedUrl(path) {
+    const { data, error } = await client.storage.from(BUCKET).createSignedUrl(path, SIGNED_URL_SECONDS);
+    if (error) throw new Error("Could not create a secure lesson link: " + error.message);
+    return data.signedUrl;
   }
 
-  if (!name) {
-    return setMessage("authMsg", "Enter your full name.", "error");
+  function lessonMarkup(lesson, url, ownerMode) {
+    const title = escapeHtml(lesson.title);
+    const course = escapeHtml(lesson.course);
+    const description = escapeHtml(lesson.description || "");
+    const filename = escapeHtml(lesson.file_name || "");
+    const media = lesson.kind === "video"
+      ? `<video controls playsinline preload="metadata" src="${escapeHtml(url)}"></video>`
+      : `<p><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="color:#ffcf4d">Open / Download PDF: ${filename}</a></p>`;
+    const del = ownerMode
+      ? `<button class="btn danger" data-delete-id="${Number(lesson.id)}" style="margin-top:10px">Delete lesson</button>`
+      : "";
+    return `<article class="lesson"><h3>${title}</h3><span class="pill">${course}</span><span class="pill">${lesson.kind === "video" ? "Video" : "PDF note"}</span><p class="small">${description}</p>${media}${del}</article>`;
   }
 
-  setMessage("authMsg", "Creating your student account…");
-
-  const { data, error } = await client.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        full_name:name,
-        study_level:el("authLevel").value
+  async function loadStudentLessons() {
+    const container = el("studentLessons");
+    container.textContent = "Loading lessons…";
+    try {
+      const lessons = await fetchLessons();
+      cachedLessons = lessons;
+      const active = isActive(currentSubscription);
+      const allowed = lessons.filter(item => item.course === "Free Shorts" || active);
+      const filtered = selectedCourse === "All" ? allowed : allowed.filter(item => item.course === selectedCourse);
+      if (!filtered.length) {
+        container.innerHTML = '<p class="small">No lessons are available in this section yet. Paid lessons require an active subscription.</p>';
+        return;
       }
+      const cards = await Promise.all(filtered.map(async item => {
+        try { return lessonMarkup(item, await signedUrl(item.storage_path), false); }
+        catch (e) { return `<article class="lesson"><h3>${escapeHtml(item.title)}</h3><p class="small">File access unavailable: ${escapeHtml(e.message)}</p></article>`; }
+      }));
+      container.innerHTML = cards.join("");
+    } catch (error) {
+      container.innerHTML = `<p class="message error">${escapeHtml(error.message)}</p>`;
     }
-  });
-
-  if (error) {
-    return setMessage("authMsg", "Signup failed: " + error.message, "error");
   }
 
-  if (data.session && data.user) {
-    await enterApp(data.user);
-  } else {
-    setMessage(
-      "authMsg",
-      "Account created. Check your email for the confirmation link, then return here and log in.",
-      "ok"
-    );
-  }
-}
-
-async function signIn() {
-  const email = el("authEmail").value.trim();
-  const password = el("authPass").value;
-
-  if (!email || !password) {
-    return setMessage("authMsg", "Enter your email and password.", "error");
-  }
-
-  setMessage("authMsg", "Logging in…");
-
-  const { data, error } = await client.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    return setMessage("authMsg", "Login failed: " + error.message, "error");
-  }
-
-  await enterApp(data.user);
-}
-
-async function signOut() {
-  const { error } = await client.auth.signOut();
-
-  if (error) {
-    setMessage("authMsg", error.message, "error");
-  }
-
-  resetViews();
-}
-
-/* LESSON DATA */
-
-async function fetchLessons() {
-  const { data, error } = await client
-    .from("lessons")
-    .select("id, course, title, description, kind, storage_path, file_name, created_at")
-    .order("created_at", { ascending:false });
-
-  if (error) {
-    throw new Error("Could not load lessons: " + error.message);
-  }
-
-  return data || [];
-}
-
-async function signedUrl(path) {
-  const { data, error } = await client.storage
-    .from(BUCKET)
-    .createSignedUrl(path, SIGNED_URL_SECONDS);
-
-  if (error) {
-    throw new Error("Could not create a secure lesson link: " + error.message);
-  }
-
-  return data.signedUrl;
-}
-
-/* LESSON DISPLAY */
-
-function lessonMarkup(lesson, url, ownerMode) {
-  const title = escapeHtml(lesson.title);
-  const course = escapeHtml(lesson.course);
-  const description = escapeHtml(lesson.description || "");
-  const filename = escapeHtml(lesson.file_name || "");
-
-  const media = lesson.kind === "video"
-    ? `<video controls playsinline preload="metadata" src="${escapeHtml(url)}"></video>`
-    : `<p><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="color:#ffcf4d">Open / Download PDF: ${filename}</a></p>`;
-
-  const del = ownerMode
-    ? `<button class="btn danger" data-delete-id="${Number(lesson.id)}" style="margin-top:10px">Delete lesson</button>`
-    : "";
-
-  return `
-    <article class="lesson">
-      <h3>${title}</h3>
-      <span class="pill">${course}</span>
-      <span class="pill">${lesson.kind === "video" ? "Video" : "PDF note"}</span>
-      <p class="small">${description}</p>
-      ${media}
-      ${del}
-    </article>
-  `;
-}
-
-/* STUDENT LESSON LIBRARY */
-
-async function loadStudentLessons() {
-  const container = el("studentLessons");
-  container.textContent = "Loading lessons…";
-
-  try {
-    const lessons = await fetchLessons();
-    cachedLessons = lessons;
-
-    const active = isActive(currentSubscription);
-
-    const allowed = lessons.filter(item =>
-      item.course === "Free Shorts" || active
-    );
-
-    const filtered = selectedCourse === "All"
-      ? allowed
-      : allowed.filter(item => item.course === selectedCourse);
-
-    if (!filtered.length) {
-      container.innerHTML =
-        '<p class="small">No lessons are available in this section yet. Paid lessons require an active subscription.</p>';
-      return;
-    }
-
-    const cards = await Promise.all(
-      filtered.map(async item => {
-        try {
-          return lessonMarkup(
-            item,
-            await signedUrl(item.storage_path),
-            false
-          );
-        } catch (error) {
-          return `
-            <article class="lesson">
-              <h3>${escapeHtml(item.title)}</h3>
-              <p class="small">File access unavailable: ${escapeHtml(error.message)}</p>
-            </article>
-          `;
-        }
-      })
-    );
-
-    container.innerHTML = cards.join("");
-
-  } catch (error) {
-    container.innerHTML =
-      `<p class="message error">${escapeHtml(error.message)}</p>`;
-  }
-}
-
-/* OWNER DASHBOARD */
-
-async function loadOwnerDashboard() {
-  try {
-    const lessons = await fetchLessons();
-    cachedLessons = lessons;
-
-    el("statLessons").textContent = String(lessons.length);
-
-    const { data:subs, error } = await client
-      .from("subscriptions")
-      .select("id, starts_at, expires_at")
-      .gt("expires_at", new Date().toISOString())
-      .lte("starts_at", new Date().toISOString());
-
-    if (error) {
-      throw new Error("Could not read subscriptions: " + error.message);
-    }
-
-    el("statSubs").textContent = String((subs || []).length);
-
-    const container = el("ownerLessons");
-
-    if (!lessons.length) {
-      container.innerHTML =
-        '<p class="small">No lessons uploaded yet. Use the form above to add your first lesson.</p>';
-      return;
-    }
-
-    const cards = await Promise.all(
-      lessons.map(async item => {
-        let url = "";
-
-        try {
-          url = await signedUrl(item.storage_path);
-        } catch (_) {}
-
-        return lessonMarkup(item, url || "#", true);
-      })
-    );
-
-    container.innerHTML = cards.join("");
-
-    container.querySelectorAll("[data-delete-id]").forEach(button => {
-      button.addEventListener("click", () => {
-        deleteLesson(Number(button.dataset.deleteId));
-      });
-    });
-
-  } catch (error) {
-    setMessage("uploadMsg", error.message, "error");
-  }
-}
-
-/* OWNER UPLOAD */
-
-async function uploadLesson() {
-  if (!currentProfile || currentProfile.role !== "owner") {
-    return setMessage("uploadMsg", "Only the owner can upload lessons.", "error");
-  }
-
-  const title = el("lessonTitle").value.trim();
-  const course = el("lessonCourse").value;
-  const description = el("lessonDescription").value.trim();
-  const kind = el("lessonKind").value;
-  const file = el("lessonFile").files[0];
-
-  if (!title || !file) {
-    return setMessage("uploadMsg", "Enter a lesson title and choose a file.", "error");
-  }
-
-  if (kind === "note" && file.type !== "appl
+  async f
