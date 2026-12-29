@@ -1219,6 +1219,275 @@ textarea {
     margin-bottom: 13px;
   }
   }
+
+/* MATHNASIUM UG — CODE 19 */
+/* PREMIUM GENERAL APP DESIGN */
+
+/* GOLD VARIABLE COMPATIBILITY */
+
+:root {
+  --mn-gold: var(--gold);
+}
+
+/* GENERAL PAGE PRESENTATION */
+
+body {
+  background: #081326;
+  color: #ffffff;
+}
+
+.container {
+  width: min(1180px, 94%);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* PREMIUM HEADER */
+
+.site-header {
+  background: rgba(8, 19, 38, 0.97);
+  border-bottom: 1px solid #c9a44c;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.16);
+}
+
+.header-inner {
+  gap: 20px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.brand-icon {
+  box-shadow: 0 5px 16px rgba(245, 179, 1, 0.2);
+}
+
+.brand-name {
+  color: #f5b301;
+  letter-spacing: 1px;
+}
+
+.main-nav a {
+  transition: color 0.2s ease;
+}
+
+.main-nav a:hover {
+  color: #ffd45c;
+}
+
+/* GENERAL BUTTON POLISH */
+
+.btn {
+  border-radius: 11px;
+  padding: 12px 19px;
+  font-weight: 800;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(245, 179, 1, 0.17);
+}
+
+.btn-secondary {
+  background: #25466f;
+  border: 1px solid #52739b;
+}
+
+.btn-danger {
+  border: 1px solid #ff9292;
+}
+
+/* HOMEPAGE HERO */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-top: 75px;
+  padding-bottom: 75px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(41, 83, 130, 0.65), transparent 38%),
+    linear-gradient(135deg, #081326, #10294a);
+}
+
+.hero h1 {
+  color: #ffffff;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+
+.hero h1 span {
+  color: #f5b301;
+}
+
+.hero p {
+  color: #d4dfef;
+  line-height: 1.8;
+}
+
+.hero-art {
+  border: 1px solid #c9a44c;
+  border-radius: 22px;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
+}
+
+/* GENERAL PAGE SECTIONS */
+
+.page-section {
+  padding-top: 60px;
+  padding-bottom: 60px;
+}
+
+.section-title {
+  color: #f5b301;
+  font-weight: 850;
+  letter-spacing: -0.4px;
+}
+
+.muted {
+  line-height: 1.7;
+}
+
+/* GENERAL COURSE AND FEATURE CARDS */
+
+.feature-grid {
+  gap: 18px;
+}
+
+.feature-grid > .feature {
+  border: 1px solid #294365;
+  border-radius: 17px;
+  background: #11223e;
+  padding: 22px;
+  transition: transform 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.feature-grid > .feature:hover {
+  transform: translateY(-4px);
+  border-color: #c9a44c;
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.18);
+}
+
+.feature-grid > .feature strong {
+  color: #ffd45c;
+}
+
+/* GENERAL CARDS */
+
+.card {
+  border-radius: 17px;
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.card:hover {
+  border-color: #c9a44c;
+}
+
+/* LOGIN AND REGISTRATION FORMS */
+
+.form-group {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  color: #ffd45c;
+  font-weight: 750;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  border: 1px solid #36547a;
+  border-radius: 10px;
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #f5b301;
+  box-shadow: 0 0 0 3px rgba(245, 179, 1, 0.13);
+}
+
+/* GENERAL NOTIFICATION MESSAGES */
+
+.message {
+  border-radius: 11px;
+  padding: 13px 15px;
+  line-height: 1.6;
+}
+
+.message.success {
+  background: #102e25;
+  border: 1px solid #20c779;
+}
+
+.message.error {
+  background: #351b27;
+  border: 1px solid #ff6b6b;
+}
+
+/* GENERAL LINK PRESENTATION */
+
+a {
+  transition: color 0.2s ease;
+}
+
+/* PHONE AND TABLET PRESENTATION */
+
+@media (max-width: 760px) {
+  .hero {
+    padding-top: 45px;
+    padding-bottom: 45px;
+  }
+
+  .hero-grid {
+    gap: 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(32px, 9vw, 46px);
+  }
+
+  .page-section {
+    padding-top: 38px;
+    padding-bottom: 38px;
+  }
+
+  .feature-grid {
+    gap: 13px;
+  }
+
+  .feature-grid > .feature {
+    padding: 17px;
+  }
+
+  .header-inner {
+    gap: 10px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 420px) {
+  .container {
+    width: 94%;
+  }
+
+  .hero-art {
+    min-height: 240px;
+  }
+
+  .section-title {
+    font-size: 24px;
+  }
+  }
 </style>
   
 </head>
