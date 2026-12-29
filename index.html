@@ -1931,7 +1931,67 @@ a {
   }
 }
 
-/* END OF CODE 21 PART 3 */</style>
+/* END OF CODE 21 PART 3 */
+/* ==========================================
+   MATHNASIUM UG — CODE 21
+   PART 6: FINAL RESPONSIVE POLISH
+========================================== */
+
+#studentView {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+#studentView .mathnasium-video-card {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#studentView .mathnasium-video-stage {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-height: 140px;
+  max-height: 80vh;
+}
+
+#studentView .mathnasium-video-player {
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+  object-fit: contain;
+}
+
+#studentView .mathnasium-video-fullscreen {
+  min-height: 42px;
+  touch-action: manipulation;
+}
+
+#studentView #studentTabs button {
+  min-height: 42px;
+  touch-action: manipulation;
+}
+
+@media (max-width: 600px) {
+  #studentView {
+    padding: 12px;
+  }
+
+  #studentView .mathnasium-video-stage {
+    min-height: 120px;
+    max-height: 75vh;
+  }
+
+  #studentView .mathnasium-video-player {
+    max-height: 75vh;
+  }
+
+  #studentView .mathnasium-video-fullscreen {
+    width: 100%;
+  }
+}
+
+/* END OF CODE 21 PART 6 */</style>
   
 </head>
 <body>
@@ -2815,7 +2875,202 @@ async function initialiseApp() {
     showSection("login");
   }
 }
+/* ==========================================
+   MATHNASIUM UG — CODE 21
+   PART 4: STUDENT VIDEO PLAYBACK
+========================================== */
 
+async function loadStudentLessons() {
+  const container = byId("studentLessons");
+
+  if (!container) return;
+
+  container.innerHTML =
+    '<p class="muted">Loading your learning library...</p>';
+
+  const { data, error } = await db
+    .from("lessons")
+    .select("id, course, title, description, kind, storage_path, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent =
+      "Unable to load lessons: " + error.message;
+    return;
+  }
+
+  const lessons = (data || []).filter((lesson) =>
+    selectedCourse === "all" ||
+    lesson.course === selectedCourse
+  );
+
+  if (!lessons.length) {
+    container.innerHTML =
+      '<p class="muted">No lessons found in this course yet.</p>';
+    return;
+  }
+
+  container.innerHTML = "";
+
+  for (const lesson of lessons) {
+    const item = document.createElement("div");
+    item.className = "feature";
+    item.style.marginBottom = "16px";
+
+    const heading = document.createElement("h3");
+    heading.textContent = lesson.title || "Untitled lesson";
+
+    const description = document.createElement("p");
+    description.textContent =
+      lesson.description || "No description provided.";
+
+    const details = document.createElement("p");
+    details.className = "muted";
+    details.textContent =
+      (lesson.course || "General") + " · " +
+      (lesson.kind || "Learning material");
+
+    item.appendChild(heading);
+    item.appendChild(description);
+    item.appendChild(details);
+
+    const extension = (lesson.storage_path || "")
+      .split(".")
+      .pop()
+      .toLowerCase();
+
+    const isVideo =
+      String(lesson.kind || "").toLowerCase().includes("video") ||
+      ["mp4", "mov", "webm", "m4v"].includes(extension);
+
+    const { data: file, error: fileError } = await db.storage
+      .from("lesson-files")
+      .createSignedUrl(lesson.storage_path, 3600);
+
+    if (fileError || !file || !file.signedUrl) {
+      const warning = document.createElement("p");
+      warning.className = "muted";
+      warning.textContent =
+        "This learning file could not be opened.";
+      item.appendChild(warning);
+      container.appendChild(item);
+      continue;
+    }
+
+    if (isVideo) {
+      const videoCard = document.createElement("div");
+      videoCard.className = "mathnasium-video-card";
+
+      const stage = document.createElement("div");
+      stage.className = "mathnasium-video-stage";
+
+      const video = document.createElement("video");
+      video.className = "mathnasium-video-player";
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.src = file.signedUrl;
+
+      stage.appendChild(video);
+      videoCard.appendChild(stage);
+
+      const fullScreenButton = document.createElement("button");
+      fullScreenButton.type = "button";
+      fullScreenButton.className =
+        "mathnasium-video-fullscreen";
+      fullScreenButton.textContent = "Full Screen";
+
+      fullScreenButton.addEventListener("click", () => {
+        if (video.requestFullscreen) {
+          video.requestFullscreen().catch(() => {
+            alert("Full screen is not available on this device.");
+          });
+        } else if (video.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
+        } else {
+          alert("Please use the full-screen control on the video player.");
+        }
+      });
+
+      videoCard.appendChild(fullScreenButton);
+      item.appendChild(videoCard);
+
+    } else {
+      const openButton = document.createElement("a");
+      openButton.href = file.signedUrl;
+      openButton.target = "_blank";
+      openButton.rel = "noopener noreferrer";
+      openButton.className = "btn btn-secondary";
+      openButton.textContent = "Open Learning Material";
+
+      item.appendChild(openButton);
+    }
+
+    container.appendChild(item);
+  }
+}
+
+/* END OF CODE 21 PART 4 */
+/* ==========================================
+   MATHNASIUM UG — CODE 21
+   PART 5: UNIVERSAL FILE UPLOAD SUPPORT
+========================================== */
+
+(function enableUniversalLessonUploads() {
+  const fileInput = document.getElementById("lessonFile");
+
+  if (!fileInput) return;
+
+  fileInput.accept = [
+    ".pdf",
+    ".mp4",
+    ".mov",
+    ".webm",
+    ".m4v",
+    ".avi",
+    ".mkv",
+    ".3gp",
+    ".wmv",
+    ".mpeg",
+    ".mpg",
+    ".doc",
+    ".docx",
+    ".xls",
+    ".xlsx",
+    ".ppt",
+    ".pptx",
+    ".txt",
+    ".rtf",
+    ".csv",
+    ".odt",
+    ".ods",
+    ".odp",
+    "video/*"
+  ].join(",");
+
+  const uploadLabel = document.querySelector(
+    'label[for="lessonFile"]'
+  );
+
+  if (uploadLabel) {
+    uploadLabel.textContent =
+      "Choose PDF, Word, Excel, PowerPoint, or Video";
+  }
+
+  let helpText = document.getElementById("lessonUploadHelp");
+
+  if (!helpText) {
+    helpText = document.createElement("p");
+    helpText.id = "lessonUploadHelp";
+    helpText.className = "muted";
+    helpText.textContent =
+      "Supported formats include PDF, Word, Excel, PowerPoint, text documents and videos such as MP4, MOV, WEBM and YouCut exports. Maximum upload size remains 50 MB.";
+
+    fileInput.insertAdjacentElement("afterend", helpText);
+  }
+})();
+
+/* END OF CODE 21 PART 5 */
 initialiseApp();
 </script>
 
