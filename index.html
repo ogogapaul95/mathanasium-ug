@@ -1488,7 +1488,253 @@ a {
     font-size: 24px;
   }
   }
-</style>
+
+/* ==========================================
+   MATHNASIUM UG — CODE 20
+   PART 1: PREMIUM OWNER DASHBOARD FOUNDATION
+========================================== */
+
+:is(
+  [id*="ownerDashboard" i],
+  [class*="ownerDashboard" i],
+  [id*="owner-dashboard" i],
+  [class*="owner-dashboard" i]
+) {
+  background: #f4f6fa;
+  color: #17243a;
+  padding: 28px;
+  border-radius: 20px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+:is(
+  [id*="ownerDashboard" i],
+  [class*="ownerDashboard" i],
+  [id*="owner-dashboard" i],
+  [class*="owner-dashboard" i]
+) h1,
+:is(
+  [id*="ownerDashboard" i],
+  [class*="ownerDashboard" i],
+  [id*="owner-dashboard" i],
+  [class*="owner-dashboard" i]
+) h2 {
+  color: #102344;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+:is(
+  [id*="ownerDashboard" i],
+  [class*="ownerDashboard" i],
+  [id*="owner-dashboard" i],
+  [class*="owner-dashboard" i]
+) p {
+  color: #526078;
+  line-height: 1.65;
+}
+
+/* END OF CODE 20 PART 1 */
+    
+/* CODE 20 — PART 2: PREMIUM DASHBOARD CARDS */
+
+:is(
+  #ownerDashboard,
+  .ownerDashboard,
+  #owner-dashboard,
+  .owner-dashboard
+) .card,
+:is(
+  #ownerDashboard,
+  .ownerDashboard,
+  #owner-dashboard,
+  .owner-dashboard
+) .stat-card {
+  background: #ffffff;
+  border: 1px solid #e3e9f2;
+  border-radius: 17px;
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 5px 18px rgba(16, 35, 68, 0.07);
+  transition: box-shadow 0.2s ease,
+              transform 0.2s ease;
+}
+
+:is(
+  #ownerDashboard,
+  .ownerDashboard,
+  #owner-dashboard,
+  .owner-dashboard
+) .card:hover,
+:is(
+  #ownerDashboard,
+  .ownerDashboard,
+  #owner-dashboard,
+  .owner-dashboard
+) .stat-card:hover {
+  box-shadow: 0 9px 24px rgba(16, 35, 68, 0.12);
+}
+
+:is(
+  #ownerDashboard,
+  .ownerDashboard,
+  #owner-dashboard,
+  .owner-dashboard
+) .card h3,
+:is(
+  #ownerDashboard,
+  .ownerDashboard,
+  #owner-dashboard,
+  .owner-dashboard
+) .stat-card h3 {
+  color: #102344;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+/* END OF CODE 20 PART 2 */
+
+/* CODE 20 — PART 3: PREMIUM UPLOAD FORM */
+
+#ownerDashboard input,
+#ownerDashboard select,
+#ownerDashboard textarea,
+#ownerDashboard button {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+#ownerDashboard input,
+#ownerDashboard select,
+#ownerDashboard textarea {
+  width: 100%;
+  border: 1px solid #d7dfeb;
+  border-radius: 12px;
+  padding: 13px 15px;
+  background: #ffffff;
+  color: #17243a;
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+
+#ownerDashboard input:focus,
+#ownerDashboard select:focus,
+#ownerDashboard textarea:focus {
+  outline: none;
+  border-color: #c99a32;
+  box-shadow: 0 0 0 3px rgba(201, 154, 50, 0.14);
+}
+
+#ownerDashboard textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+/* END OF CODE 20 PART 3 */
+
+/* CODE 20 — PART 4: PREMIUM OWNER BUTTONS */
+
+:is(
+  [id*="owner" i],
+  [class*="owner" i]
+) button {
+  border-radius: 12px;
+  font-weight: 700;
+  transition: background 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+:is(
+  [id*="owner" i],
+  [class*="owner" i]
+) button[type="submit"] {
+  background: linear-gradient(135deg, #173b68, #102344);
+  color: #ffffff;
+  border: none;
+  min-height: 46px;
+  padding: 12px 20px;
+}
+
+:is(
+  [id*="owner" i],
+  [class*="owner" i]
+) button:hover {
+  box-shadow: 0 5px 14px rgba(16, 35, 68, 0.16);
+}
+
+:is(
+  [id*="owner" i],
+  [class*="owner" i]
+) button:focus-visible {
+  outline: 3px solid #c99a32;
+  outline-offset: 3px;
+}
+
+/* END OF CODE 20 PART 4 */
+
+/* CODE 20 — PART 5: LESSON MANAGEMENT */
+
+#ownerLessons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+#ownerLessons > div,
+#ownerLessons .card {
+  background: #ffffff;
+  border: 1px solid #e3e9f2;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 5px 16px rgba(16, 35, 68, 0.06);
+  min-width: 0;
+}
+
+#ownerLessons h3,
+#ownerLessons h4 {
+  color: #102344;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+#ownerLessons p {
+  color: #526078;
+  line-height: 1.6;
+}
+
+/* END OF CODE 20 PART 5 */
+/* CODE 20 — PART 6: RESPONSIVE OWNER DASHBOARD */
+
+@media (max-width: 760px) {
+  :is(
+    [id*="ownerDashboard" i],
+    [class*="ownerDashboard" i],
+    [id*="owner-dashboard" i],
+    [class*="owner-dashboard" i]
+  ) {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  #ownerLessons {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  #ownerLessons > div,
+  #ownerLessons .card {
+    padding: 16px;
+  }
+
+  #ownerDashboard button {
+    max-width: 100%;
+  }
+}
+
+/* END OF CODE 20 PART 6 */</style>
   
 </head>
 <body>
