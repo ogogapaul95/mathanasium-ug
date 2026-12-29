@@ -797,14 +797,6 @@ function showSection(id) {
     byId("appView").classList.remove("hidden");
   }
 }
-  sections.forEach((sectionId) => {
-    const element = byId(sectionId);
-    if (element) element.classList.add("hidden");
-  });
-
-  const selected = byId(id);
-  if (selected) selected.classList.remove("hidden");
-}
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
