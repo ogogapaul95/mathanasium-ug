@@ -1734,7 +1734,204 @@ a {
   }
 }
 
-/* END OF CODE 20 PART 6 */</style>
+/* END OF CODE 20 PART 6 */
+/* ==========================================
+   MATHNASIUM UG — CODE 21
+   PART 1: PREMIUM LEARNER DASHBOARD
+========================================== */
+
+#studentView {
+  background: #f4f6fa;
+  color: #17243a;
+  padding: 24px;
+  border-radius: 20px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+#studentView h1,
+#studentView h2,
+#studentView h3 {
+  color: #102344;
+  font-weight: 800;
+}
+
+#studentView p {
+  color: #526078;
+  line-height: 1.7;
+}
+
+#studentView > .card {
+  background: #ffffff;
+  border: 1px solid #e3e9f2;
+  border-radius: 18px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 7px 22px rgba(16, 35, 68, 0.06);
+}
+
+#studentView .feature {
+  background: #ffffff;
+  border: 1px solid #e3e9f2;
+  border-left: 4px solid #c9a44c;
+  border-radius: 15px;
+  padding: 20px;
+}
+
+#studentView #subStatus {
+  font-weight: 800;
+  color: #173b68;
+}
+
+/* END OF CODE 21 PART 1 */
+
+/* ==========================================
+   MATHNASIUM UG — CODE 21
+   PART 2: PREMIUM LEARNING LIBRARY
+========================================== */
+
+#studentView #studentTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+#studentView #studentTabs button {
+  background: #102344;
+  color: #ffffff;
+  border: 1px solid #c9a44c;
+  border-radius: 10px;
+  padding: 11px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#studentView #studentTabs button:hover,
+#studentView #studentTabs button:focus {
+  background: #c9a44c;
+  color: #102344;
+}
+
+#studentView #studentLessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+#studentView #studentLessons .feature {
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+  box-shadow: 0 5px 16px rgba(16, 35, 68, 0.06);
+}
+
+#studentView #studentLessons h3 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+#studentView #studentLessons p {
+  overflow-wrap: anywhere;
+}
+
+#studentView #studentLessons button,
+#studentView #studentLessons a {
+  display: inline-block;
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  #studentView {
+    padding: 12px;
+  }
+
+  #studentView > .card {
+    padding: 16px;
+  }
+
+  #studentView #studentTabs button {
+    flex: 1 1 120px;
+    padding: 11px 10px;
+  }
+
+  #studentView #studentLessons {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* END OF CODE 21 PART 2 */
+/* ==========================================
+   MATHNASIUM UG — CODE 21
+   PART 3: VIDEO PLAYER STYLING
+========================================== */
+
+#studentView .mathnasium-video-card {
+  background: #ffffff;
+  border: 1px solid #e3e9f2;
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 14px;
+  box-shadow: 0 6px 18px rgba(16, 35, 68, 0.08);
+}
+
+#studentView .mathnasium-video-stage {
+  width: 100%;
+  max-height: 80vh;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #081326;
+  border-radius: 13px;
+}
+
+#studentView .mathnasium-video-player {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+  object-fit: contain;
+  background: #081326;
+}
+
+#studentView .mathnasium-video-fullscreen {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 18px;
+  border: 1px solid #c9a44c;
+  border-radius: 9px;
+  background: #102344;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#studentView .mathnasium-video-fullscreen:hover {
+  background: #c9a44c;
+  color: #102344;
+}
+
+@media (max-width: 600px) {
+  #studentView .mathnasium-video-card {
+    padding: 10px;
+  }
+
+  #studentView .mathnasium-video-stage {
+    min-height: 140px;
+    max-height: 75vh;
+  }
+
+  #studentView .mathnasium-video-player {
+    max-height: 75vh;
+  }
+}
+
+/* END OF CODE 21 PART 3 */</style>
   
 </head>
 <body>
