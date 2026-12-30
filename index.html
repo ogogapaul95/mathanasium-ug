@@ -4262,7 +4262,310 @@ selectLibraryCategory = function(level, paper, category) {
 };
 
 /* END OF CODE 23 PART 6 */
-  initialiseApp();
+/* ==========================================
+   CODE 23 PART 7
+   CURRICULUM TOPIC SUBTOPICS
+========================================== */
+
+const libraryTopicSubtopics = {
+  "Composite Functions": [
+    "Functions and function notation",
+    "Domain and range",
+    "Composite functions",
+    "Evaluating composite functions",
+    "Finding composite functions from given functions",
+    "Inverse functions and their relationship with composite functions"
+  ],
+
+  "Equations and Inequalities": [
+    "Forming equations from word statements",
+    "Changing the subject of a formula",
+    "Solving equations",
+    "Solving inequalities",
+    "Representing inequality solutions on number lines and graphs",
+    "Interpreting solutions in practical situations"
+  ],
+
+  "Linear Programming": [
+    "Linear inequalities in two variables",
+    "Graphical representation of inequalities",
+    "Feasible regions",
+    "Constraints and objective functions",
+    "Maximisation and minimisation",
+    "Real-life applications"
+  ],
+
+  "Loci": [
+    "Meaning and construction of loci",
+    "Points at a fixed distance from a point",
+    "Points equidistant from two points",
+    "Points equidistant from intersecting lines",
+    "Intersections of loci",
+    "Geometrical problems involving loci"
+  ],
+
+  "Lines and Planes in Three Dimensions": [
+    "Three-dimensional coordinate systems",
+    "Coordinates of points in space",
+    "Lengths and distances in three dimensions",
+    "Direction and position of lines",
+    "Equations and representation of lines",
+    "Planes and their representation",
+    "Intersections of lines and planes",
+    "Geometrical applications"
+  ],
+
+  "Geometry, Trigonometry and Vectors": [
+    "Coordinate geometry: gradients and equations of straight lines",
+    "Parallel and perpendicular lines",
+    "Distance, midpoint and circles",
+    "Triangle geometry and circle properties",
+    "Loci, parabolas and conic sections",
+    "Trigonometric ratios and identities",
+    "Sine rule and cosine rule",
+    "Compound and double angles",
+    "Trigonometric equations and graphs",
+    "Two-dimensional and three-dimensional vectors",
+    "Magnitude, direction and position vectors",
+    "Scalar and vector products",
+    "Lines and planes in three dimensions"
+  ],
+
+  "Algebra, Inequalities and Binomial Expansion": [
+    "Surds and indices",
+    "Logarithms and exponential equations",
+    "Quadratic and simultaneous equations",
+    "Polynomials and factor theorem",
+    "Remainder theorem and partial fractions",
+    "Permutations and combinations",
+    "Arithmetic and geometric progressions",
+    "Series and summation",
+    "Binomial theorem and general term",
+    "Coefficients and constant terms",
+    "Negative and fractional binomial powers",
+    "Mathematical induction",
+    "Algebraic inequalities"
+  ],
+
+  "Advanced Algebra, Logarithms and Polynomials": [
+    "Polynomial and cubic equations",
+    "Roots of polynomial equations",
+    "Relationships between roots and coefficients",
+    "Transformations of polynomial equations",
+    "Complex numbers: real and imaginary parts",
+    "Operations with complex numbers",
+    "Modulus and argument",
+    "Exponential and logarithmic functions",
+    "Exponential and logarithmic equations",
+    "Mathematical modelling",
+    "Further binomial expansion"
+  ],
+
+  "Calculus — Differentiation and Integration": [
+    "Limits and continuity",
+    "Differentiation from first principles",
+    "Differentiation rules",
+    "Polynomial, exponential and logarithmic functions",
+    "Implicit and parametric differentiation",
+    "Second derivatives",
+    "Stationary points",
+    "Tangents and normals",
+    "Rates of change",
+    "Standard integration",
+    "Integration by substitution and parts",
+    "Integration using partial fractions",
+    "Definite integration",
+    "Areas under curves",
+    "Volumes of revolution"
+  ],
+
+  "Calculus Applications, Optimisation and Differential Equations": [
+    "Maximum and minimum problems",
+    "Optimisation applications",
+    "Applications of differentiation",
+    "Practical rates of change",
+    "Approximation and errors",
+    "Error propagation",
+    "First-order differential equations",
+    "Separation of variables",
+    "Initial conditions",
+    "Growth and decay models",
+    "Real-life applications of differential equations"
+  ],
+
+  "Numerical Analysis": [
+    "Numerical methods and root approximation",
+    "Graphical location of roots",
+    "Linear interpolation",
+    "Newton-Raphson method",
+    "Iterative methods",
+    "Convergence and accuracy",
+    "Numerical integration",
+    "Trapezium rule",
+    "Comparison of numerical and exact integration",
+    "Absolute, relative and percentage errors",
+    "Error bounds and propagation",
+    "Algorithms and flowcharts"
+  ],
+
+  "Statistics and Data Analysis": [
+    "Collection and presentation of grouped and ungrouped data",
+    "Frequency distributions and cumulative frequency",
+    "Histograms, frequency polygons and ogives",
+    "Mean, median and mode",
+    "Quartiles, deciles and percentiles",
+    "Range, variance and standard deviation",
+    "Coefficient of variation",
+    "Scatter diagrams and correlation",
+    "Pearson correlation and regression",
+    "Index numbers",
+    "Sampling and estimation",
+    "Confidence intervals",
+    "Normal distribution and data interpretation"
+  ],
+
+  "Probability and Probability Distributions": [
+    "Random experiments, sample spaces and events",
+    "Mutually exclusive and independent events",
+    "Conditional probability",
+    "Addition and multiplication rules",
+    "Tree diagrams",
+    "Total probability and Bayes' theorem",
+    "Discrete random variables",
+    "Probability mass functions and tables",
+    "Expected value and variance",
+    "Bernoulli and binomial distributions",
+    "Continuous random variables",
+    "Probability density and cumulative distribution functions",
+    "Uniform and normal distributions",
+    "Standard normal distribution and z-scores",
+    "Normal approximation to the binomial distribution",
+    "Sampling distributions and estimation"
+  ],
+
+  "Mechanics — Connected Particles and Projectiles": [
+    "Newton's laws of motion",
+    "Forces and connected particles",
+    "Pulleys and connected systems",
+    "Tension and acceleration",
+    "Equations of motion",
+    "Projectile motion",
+    "Horizontal and vertical velocity",
+    "Time of flight",
+    "Maximum height and horizontal range",
+    "Relative velocity"
+  ],
+
+  "Mechanics — Forces, Inclined Planes and Friction": [
+    "Resolution of forces",
+    "Equilibrium of forces",
+    "Inclined planes",
+    "Normal reaction",
+    "Friction and coefficient of friction",
+    "Limiting friction",
+    "Newton's laws on inclined planes",
+    "Connected particles on inclined planes",
+    "Tension and acceleration",
+    "Applications of force and motion"
+  ]
+};
+
+/* ADD SUBTOPICS TO THE SELECTED LIBRARY CATEGORY */
+const loadLibraryMaterialsWithoutOutline =
+  loadLibraryMaterials;
+
+loadLibraryMaterials = async function() {
+  await loadLibraryMaterialsWithoutOutline();
+
+  const content = byId("libraryMainContent");
+
+  if (!content) return;
+
+  const selection = activeLibrarySelection;
+
+  if (!selection) return;
+
+  const subtopics =
+    libraryTopicSubtopics[selection.category];
+
+  if (!subtopics || !subtopics.length) return;
+
+  const outline = document.createElement("div");
+
+  outline.className = "library-section";
+  outline.style.marginBottom = "20px";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Topics covered";
+
+  const list = document.createElement("ul");
+
+  list.style.paddingLeft = "22px";
+  list.style.lineHeight = "1.8";
+
+  subtopics.forEach(topic => {
+    const item = document.createElement("li");
+    item.textContent = topic;
+    list.appendChild(item);
+  });
+
+  outline.append(heading, list);
+
+  const firstMaterial = content.children[2] || null;
+
+  content.insertBefore(outline, firstMaterial);
+};
+
+/* END OF CODE 23 PART 7 */  
+/* ==========================================
+   CODE 23 PART 8
+   FINAL LIBRARY SYNCHRONISATION
+========================================== */
+
+/* KEEP FREE PREVIEWS OUTSIDE PAPER CATEGORIES */
+const originalSaveLessonClassification =
+  saveLessonClassification;
+
+saveLessonClassification = async function(
+  lessonId,
+  level,
+  paper,
+  category,
+  button
+) {
+  /* A-Level Free Previews do not belong to a paper */
+  if (
+    level === "A-Level" &&
+    category === "Free Previews"
+  ) {
+    paper = "";
+  }
+
+  await originalSaveLessonClassification(
+    lessonId,
+    level,
+    paper,
+    category,
+    button
+  );
+
+  /* REFRESH THE CURRENT STUDENT LIBRARY CATEGORY */
+  if (typeof loadLibraryMaterials === "function") {
+    await loadLibraryMaterials();
+  }
+};
+
+/* ENSURE LIBRARY NAVIGATION IS READY */
+function refreshSharedLibraryNavigation() {
+  renderLibraryDesktopNavigation();
+  updateLibraryMobileTopics();
+}
+
+/* REFRESH NAVIGATION WHEN THE PAGE IS READY */
+refreshSharedLibraryNavigation();
+
+/* END OF CODE 23 PART 8 */
+initialiseApp();
 </script>
 
 <div id="ownerLessons">
