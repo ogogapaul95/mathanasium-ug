@@ -2607,9 +2607,9 @@ a {
       📈 Student Activity
     </a>
 
-    <a href="#ownerLessonManagement" class="btn btn-secondary">
-      📚 Lesson Management
-    </a>
+<a href="#ownerLessons" class="btn btn-secondary">
+  📚 Lesson Management
+</a>
 
   </nav>
 
@@ -6512,6 +6512,80 @@ loadOwnerLessons = async function() {
 };
 
 /* END OF CODE 25 PART 4 */
+  
+/* CODE 27 PART 2: SMOOTH OWNER DASHBOARD NAVIGATION */
+
+const ownerNavigation = document.getElementById(
+  "ownerDashboardNavigation"
+);
+
+if (ownerNavigation) {
+  ownerNavigation.querySelectorAll("a[href^='#']").forEach(link => {
+    link.addEventListener("click", event => {
+      const targetId = link.getAttribute("href").slice(1);
+      const targetSection = document.getElementById(targetId);
+
+      if (!targetSection) return;
+
+      event.preventDefault();
+
+      targetSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
+  });
+}
+
+/* END OF CODE 27 PART 2 */
+  
+/* CODE 27 PART 3: RETURN TO DASHBOARD NAVIGATION */
+
+document.addEventListener("DOMContentLoaded", function() {
+  const navigation = document.getElementById(
+    "ownerDashboardNavigation"
+  );
+
+  if (!navigation) return;
+
+  const sectionIds = [
+    "ownerOverview",
+    "subscriptions",
+    "student-ids",
+    "most-viewed",
+    "trending",
+    "student-activity",
+    "ownerLessons"
+  ];
+
+  sectionIds.forEach(id => {
+    const section = document.getElementById(id);
+
+    if (!section) return;
+
+    const backLink = document.createElement("button");
+
+    backLink.type = "button";
+    backLink.textContent = "↑ Back to Dashboard Navigation";
+
+    backLink.style.cssText =
+      "margin-top:20px;padding:10px 16px;" +
+      "background:#12345a;color:#ffffff;" +
+      "border:1px solid #c9a44c;border-radius:8px;" +
+      "cursor:pointer;font-weight:600;";
+
+    backLink.addEventListener("click", function() {
+      navigation.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
+
+    section.appendChild(backLink);
+  });
+});
+
+/* END OF CODE 27 PART 3 */
   
   initialiseApp();
 </script>
