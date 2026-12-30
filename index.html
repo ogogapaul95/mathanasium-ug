@@ -6002,10 +6002,10 @@ loadOwnerLessons = async function() {
       saveButton.textContent = "Saving assignments...";
 
       try {
-        const { error } = await supabase
-          .from("lessons")
-          .update({ course: course })
-          .eq("id", lessonId);
+        const { error } = await db
+  .from("lessons")
+  .update({ course: course })
+  .eq("id", lessonId);
 
         if (error) throw error;
 
