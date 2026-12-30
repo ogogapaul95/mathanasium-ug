@@ -4839,6 +4839,432 @@ detailedLibraryCurriculum["A-Level"].paper2 = [
 ];
 
 /* END OF CODE 24 PART 3 */
+/* ==========================================
+   CODE 24 PART 4
+   CONNECT DETAILED CURRICULUM TO LIBRARY
+========================================== */
+
+/* GET TOPIC GROUPS WITHOUT MAKING HEADINGS
+   INTO UPLOAD CLASSIFICATION CATEGORIES */
+function getDetailedTopicGroups(level, paper) {
+  if (level === "O-Level") {
+    const curriculum = detailedLibraryCurriculum["O-Level"];
+
+    const groups = curriculum.themes.map(theme => ({
+      heading: theme.heading,
+      topics: theme.topics
+    }));
+
+    groups.push({
+      heading: curriculum.senior4ProgrammePlanner.heading,
+      topics: curriculum.senior4ProgrammePlanner.topics
+    });
+
+    return groups;
+  }
+
+  if (level === "A-Level" && paper === "Paper 1") {
+    return detailedLibraryCurriculum["A-Level"].paper1;
+  }
+
+  if (level === "A-Level" && paper === "Paper 2") {
+    return detailedLibraryCurriculum["A-Level"].paper2;
+  }
+
+  return [];
+}
+
+/* GET ALL INDIVIDUAL TOPICS FOR A LEVEL
+   WHILE KEEPING THE ORIGINAL ORDER */
+function getDetailedLibraryTopics(level, paper) {
+  return getDetailedTopicGroups(level, paper)
+    .flatMap(group => group.topics);
+}
+
+/* UPDATE THE EXISTING LIBRARY CATALOGUE
+   EACH INDIVIDUAL TOPIC BECOMES SELECTABLE */
+libraryCatalog["O-Level"].Topics =
+  getDetailedLibraryTopics("O-Level", "");
+
+/* KEEP O-LEVEL EXAMINATION CATEGORIES */
+libraryCatalog["O-Level"]["Free Previews"] = [];
+libraryCatalog["O-Level"]["UNEB Examinations"] = [];
+libraryCatalog["O-Level"]["Mock Examinations"] = [];
+
+/* REGISTER EVERY A-LEVEL PAPER 1 TOPIC */
+libraryCatalog["A-Level"]["Paper 1"] = {};
+
+getDetailedLibraryTopics("A-Level", "Paper 1")
+  .forEach(topic => {
+    libraryCatalog["A-Level"]["Paper 1"][topic] = [];
+  });
+
+libraryCatalog["A-Level"]["Paper 1"]["UNEB Examinations"] = [];
+libraryCatalog["A-Level"]["Paper 1"]["Mock Examinations"] = [];
+
+/* REGISTER EVERY A-LEVEL PAPER 2 TOPIC */
+libraryCatalog["A-Level"]["Paper 2"] = {};
+
+getDetailedLibraryTopics("A-Level", "Paper 2")
+  .forEach(topic => {
+    libraryCatalog["A-Level"]["Paper 2"][topic] = [];
+  });
+
+libraryCatalog["A-Level"]["Paper 2"]["UNEB Examinations"] = [];
+libraryCatalog["A-Level"]["Paper 2"]["Mock Examinations"] = [];
+
+/* END OF CODE 24 PART 4 */
+/* ==========================================
+   CODE 24 PART 5
+   GROUPED MOBILE CURRICULUM NAVIGATION
+========================================== */
+
+/* REBUILD MOBILE TOPIC SELECTOR USING
+   THE DETAILED CURRICULUM HEADINGS */
+updateLibraryMobileTopics = function() {
+  const level = byId("libraryMobileLevel").value;
+  const paper = byId("libraryMobilePaper").value;
+  const topicSelect = byId("libraryMobileTopic");
+  const paperGroup = byId("libraryMobilePaperGroup");
+
+  if (!topicSelect || !paperGroup) return;
+
+  topicSelect.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Choose a topic";
+  topicSelect.appendChild(placeholder);
+
+  paperGroup.style.display =
+    level === "A-Level" ? "block" : "none";
+
+  if (!level) return;
+
+  /* ADD AN INDIVIDUAL SELECTABLE TOPIC */
+  const addTopicOption = (parent, topic) => {
+    const option = document.createElement("option");
+    option.value = topic;
+    option.textContent = topic;
+    parent.appendChild(option);
+  };
+
+  /* ADD A NON-SELECTABLE GROUP HEADING */
+  const addTopicGroup = group => {
+    const optgroup = document.createElement("optgroup");
+    optgroup.label = group.heading;
+
+    group.topics.forEach(topic => {
+      addTopicOption(optgroup, topic);
+    });
+
+    topicSelect.appendChild(optgroup);
+  };
+
+  /* O-LEVEL THEMES AND SENIOR 4 PLANNER */
+  if (level === "O-Level") {
+    const curriculum = detailedLibraryCurriculum["O-Level"];
+
+    curriculum.themes.forEach(theme => {
+      addTopicGroup(theme);
+    });
+
+    addTopicGroup(curriculum.senior4ProgrammePlanner);
+
+    addTopicOption(topicSelect, "Free Previews");
+    addTopicOption(topicSelect, "UNEB Examinations");
+    addTopicOption(topicSelect, "Mock Examinations");
+  }
+
+  /* A-LEVEL PREVIEWS */
+  if (level === "A-Level" && !paper) {
+    const option = document.createElement("option");
+    option.value = "Free Previews";
+    option.textContent = "A-Level Previews";
+    topicSelect.appendChild(option);
+  }
+
+  /* A-LEVEL PAPER 1 AND PAPER 2 */
+  if (level === "A-Level" && paper) {
+    getDetailedTopicGroups(level, paper).forEach(group => {
+      addTopicGroup(group);
+    });
+
+    addTopicOption(topicSelect, "UNEB Examinations");
+    addTopicOption(topicSelect, "Mock Examinations");
+  }
+};
+
+/* END OF CODE 24 PART 5 */
+  /* ==========================================
+   CODE 24 PART 6
+   DESKTOP NAVIGATION AND OWNER CLASSIFICATION
+========================================== */
+
+/* DISPLAY A TOPIC BUTTON */
+function addDetailedDesktopTopic(
+  navigation,
+  level,
+  paper,
+  topic
+) {
+  navigation.appendChild(
+    createLibraryNavButton(level, paper, topic)
+  );
+}
+
+/* BUILD THE DESKTOP CURRICULUM NAVIGATION */
+renderLibraryDesktopNavigation = function() {
+  const navigation = byId("libraryDesktopNav");
+
+  if (!navigation) return;
+
+  navigation.replaceChildren();
+
+  /* O-LEVEL NAVIGATION */
+  const oLevelHeading = document.createElement("h4");
+  oLevelHeading.textContent = "O Level";
+  navigation.appendChild(oLevelHeading);
+
+  addDetailedDesktopTopic(
+    navigation,
+    "O-Level",
+    "",
+    "Free Previews"
+  );
+
+  detailedLibraryCurriculum["O-Level"].themes.forEach(theme => {
+    const heading = document.createElement("h4");
+    heading.textContent = theme.heading;
+    navigation.appendChild(heading);
+
+    theme.topics.forEach(topic => {
+      addDetailedDesktopTopic(
+        navigation,
+        "O-Level",
+        "",
+        topic
+      );
+    });
+  });
+
+  /* SENIOR 4 PROGRAMME PLANNER */
+  const planner =
+    detailedLibraryCurriculum["O-Level"].senior4ProgrammePlanner;
+
+  const plannerHeading = document.createElement("h4");
+  plannerHeading.textContent = planner.heading;
+  navigation.appendChild(plannerHeading);
+
+  planner.topics.forEach(topic => {
+    addDetailedDesktopTopic(
+      navigation,
+      "O-Level",
+      "",
+      topic
+    );
+  });
+
+  addDetailedDesktopTopic(
+    navigation,
+    "O-Level",
+    "",
+    "UNEB Examinations"
+  );
+
+  addDetailedDesktopTopic(
+    navigation,
+    "O-Level",
+    "",
+    "Mock Examinations"
+  );
+
+  /* A-LEVEL NAVIGATION */
+  const aLevelHeading = document.createElement("h4");
+  aLevelHeading.textContent = "A Level";
+  navigation.appendChild(aLevelHeading);
+
+  const previewButton = createLibraryNavButton(
+    "A-Level",
+    "",
+    "Free Previews"
+  );
+
+  previewButton.textContent = "A-Level Previews";
+  navigation.appendChild(previewButton);
+
+  ["Paper 1", "Paper 2"].forEach(paper => {
+    const paperHeading = document.createElement("h4");
+
+    paperHeading.textContent =
+      paper === "Paper 1"
+        ? "Paper 1 — Pure Mathematics"
+        : "Paper 2 — Applied Mathematics";
+
+    navigation.appendChild(paperHeading);
+
+    getDetailedTopicGroups("A-Level", paper).forEach(group => {
+      const itemHeading = document.createElement("h4");
+      itemHeading.textContent = group.heading;
+      navigation.appendChild(itemHeading);
+
+      group.topics.forEach(topic => {
+        addDetailedDesktopTopic(
+          navigation,
+          "A-Level",
+          paper,
+          topic
+        );
+      });
+    });
+
+    addDetailedDesktopTopic(
+      navigation,
+      "A-Level",
+      paper,
+      "UNEB Examinations"
+    );
+
+    addDetailedDesktopTopic(
+      navigation,
+      "A-Level",
+      paper,
+      "Mock Examinations"
+    );
+  });
+};
+
+/* OWNER CLASSIFICATION CATEGORIES */
+getOwnerCategories = function(level, paper) {
+  if (level === "O-Level") {
+    return [
+      "Free Previews",
+      ...getDetailedLibraryTopics("O-Level", ""),
+      "UNEB Examinations",
+      "Mock Examinations"
+    ];
+  }
+
+  if (level === "A-Level" && !paper) {
+    return ["Free Previews"];
+  }
+
+  if (level === "A-Level" && paper) {
+    return [
+      ...getDetailedLibraryTopics("A-Level", paper),
+      "UNEB Examinations",
+      "Mock Examinations"
+    ];
+  }
+
+  return [];
+};
+
+/* GROUP OWNER CLASSIFICATION OPTIONS
+   UNDER THE SAME CURRICULUM HEADINGS */
+function refreshDetailedOwnerCategories(item) {
+  const selects = item.querySelectorAll("select");
+
+  if (selects.length < 3) return;
+
+  const levelSelect = selects[0];
+  const paperSelect = selects[1];
+  const categorySelect = selects[2];
+
+  const previousCategory = categorySelect.value;
+
+  categorySelect.replaceChildren();
+
+  const addOption = (parent, value, label) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    parent.appendChild(option);
+  };
+
+  const addGroup = group => {
+    const optgroup = document.createElement("optgroup");
+    optgroup.label = group.heading;
+
+    group.topics.forEach(topic => {
+      addOption(optgroup, topic, topic);
+    });
+
+    categorySelect.appendChild(optgroup);
+  };
+
+  const level = levelSelect.value;
+  const paper = paperSelect.value;
+
+  if (level === "O-Level") {
+    addOption(categorySelect, "Free Previews", "Free Previews");
+
+    detailedLibraryCurriculum["O-Level"].themes.forEach(addGroup);
+
+    addGroup(
+      detailedLibraryCurriculum["O-Level"].senior4ProgrammePlanner
+    );
+
+    addOption(categorySelect, "UNEB Examinations", "UNEB Examinations");
+    addOption(categorySelect, "Mock Examinations", "Mock Examinations");
+  }
+
+  if (level === "A-Level" && !paper) {
+    addOption(categorySelect, "Free Previews", "A-Level Previews");
+  }
+
+  if (level === "A-Level" && paper) {
+    getDetailedTopicGroups("A-Level", paper).forEach(addGroup);
+
+    addOption(categorySelect, "UNEB Examinations", "UNEB Examinations");
+    addOption(categorySelect, "Mock Examinations", "Mock Examinations");
+  }
+
+  if (
+    Array.from(categorySelect.options).some(
+      option => option.value === previousCategory
+    )
+  ) {
+    categorySelect.value = previousCategory;
+  }
+};
+
+/* KEEP THE EXISTING OWNER LESSON LOADING,
+   SAVING AND DELETION BEHAVIOUR */
+const originalLoadOwnerLessonsCode24 = loadOwnerLessons;
+
+loadOwnerLessons = async function() {
+  await originalLoadOwnerLessonsCode24();
+
+  const items = document.querySelectorAll(
+    "#ownerLessons .feature"
+  );
+
+  items.forEach(item => {
+    const selects = item.querySelectorAll("select");
+
+    if (selects.length < 3) return;
+
+    const levelSelect = selects[0];
+    const paperSelect = selects[1];
+
+    refreshDetailedOwnerCategories(item);
+
+    levelSelect.addEventListener("change", () => {
+      refreshDetailedOwnerCategories(item);
+    });
+
+    paperSelect.addEventListener("change", () => {
+      refreshDetailedOwnerCategories(item);
+    });
+  });
+};
+
+/* REFRESH THE DESKTOP AND MOBILE NAVIGATION */
+renderLibraryDesktopNavigation();
+updateLibraryMobileTopics();
+
+/* END OF CODE 24 PART 6 */
   initialiseApp();
 </script>
 
