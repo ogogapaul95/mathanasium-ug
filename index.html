@@ -3719,7 +3719,550 @@ renderLibraryDesktopNavigation();
 updateLibraryMobileTopics();
 
 /* END OF CODE 23 PART 3 */
-initialiseApp();
+/* ==========================================
+   CODE 23 PART 4
+   LOAD MATERIALS INTO LEARNING CATEGORIES
+========================================== */
+
+/* IDENTIFY WHERE EACH LESSON BELONGS */
+function getLibraryLocation(lesson) {
+  const course = String(lesson.course || "");
+  const parts = course.split("|");
+
+  if (parts[0] === "LIBRARY") {
+    return {
+      level: parts[1] || "",
+      paper: parts[2] || "",
+      category: parts.slice(3).join("|") || ""
+    };
+  }
+
+  /* EXISTING UPLOADS DEFAULT TO A-LEVEL PREVIEWS */
+  return {
+    level: "A-Level",
+    paper: "",
+    category: "Free Previews"
+  };
+}
+
+/* LOAD MATERIALS FOR THE SELECTED CATEGORY */
+async function loadLibraryMaterials() {
+  const container = byId("libraryMainContent");
+
+  if (!container) return;
+
+  const selection = activeLibrarySelection;
+
+  if (!selection.level || !selection.category) return;
+
+  container.innerHTML = `
+    <h3>${escapeHtml(selection.category)}</h3>
+    <p class="muted">Loading learning materials...</p>
+  `;
+
+  const { data, error } = await db
+    .from("lessons")
+    .select("id, course, title, description, kind, storage_path, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.innerHTML = "";
+    const message = document.createElement("p");
+    message.className = "muted";
+    message.textContent =
+      "Unable to load learning materials: " + error.message;
+    container.appendChild(message);
+    return;
+  }
+
+  const lessons = (data || []).filter(lesson => {
+    const location = getLibraryLocation(lesson);
+
+    return location.level === selection.level &&
+      location.paper === selection.paper &&
+      location.category === selection.category;
+  });
+
+  container.innerHTML = "";
+
+  const heading = document.createElement("h3");
+  heading.textContent = selection.category;
+  container.appendChild(heading);
+
+  const description = document.createElement("p");
+  description.className = "muted";
+  description.textContent =
+    selection.level +
+    (selection.paper ? " · " + selection.paper : "") +
+    " · " + lessons.length + " resource(s)";
+
+  container.appendChild(description);
+
+  if (!lessons.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent =
+      "No learning materials have been assigned to this category yet.";
+
+    container.appendChild(empty);
+    return;
+  }
+
+  for (const lesson of lessons) {
+    const item = document.createElement("div");
+    item.className = "library-topic-card";
+    item.style.marginBottom = "14px";
+
+    const title = document.createElement("h4");
+    title.textContent = lesson.title || "Untitled lesson";
+
+    const details = document.createElement("p");
+    details.className = "muted";
+    details.textContent = lesson.kind || "Learning material";
+
+    const summary = document.createElement("p");
+    summary.textContent =
+      lesson.description || "No description provided.";
+
+    item.appendChild(title);
+    item.appendChild(details);
+    item.appendChild(summary);
+
+    const { data: file, error: fileError } = await db.storage
+      .from("lesson-files")
+      .createSignedUrl(lesson.storage_path, 3600);
+
+    if (fileError || !file || !file.signedUrl) {
+      const warning = document.createElement("p");
+      warning.className = "muted";
+      warning.textContent =
+        "This learning file could not be opened.";
+
+      item.appendChild(warning);
+      container.appendChild(item);
+      continue;
+    }
+
+    const extension = String(lesson.storage_path || "")
+      .split(".")
+      .pop()
+      .toLowerCase();
+
+    const isVideo =
+      String(lesson.kind || "").toLowerCase().includes("video") ||
+      ["mp4", "mov", "webm", "m4v", "avi", "mkv", "3gp", "wmv"]
+        .includes(extension);
+
+    if (isVideo) {
+      const video = document.createElement("video");
+
+      video.className = "mathnasium-video-player";
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.src = file.signedUrl;
+
+      item.appendChild(video);
+
+      const fullScreenButton = document.createElement("button");
+
+      fullScreenButton.type = "button";
+      fullScreenButton.className = "mathnasium-video-fullscreen";
+      fullScreenButton.textContent = "Full Screen";
+
+      fullScreenButton.addEventListener("click", () => {
+        if (video.requestFullscreen) {
+          video.requestFullscreen().catch(() => {
+            alert("Full screen is not available on this device.");
+          });
+        } else if (video.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
+        } else {
+          alert("Please use the video player's full-screen control.");
+        }
+      });
+
+      item.appendChild(fullScreenButton);
+
+    } else {
+      const openButton = document.createElement("a");
+
+      openButton.href = file.signedUrl;
+      openButton.target = "_blank";
+      openButton.rel = "noopener noreferrer";
+      openButton.className = "btn btn-secondary";
+      openButton.textContent = "Open Learning Material";
+
+      item.appendChild(openButton);
+    }
+
+    container.appendChild(item);
+  }
+}
+
+/* END OF CODE 23 PART 4 */
+/* ==========================================
+   CODE 23 PART 5
+   OWNER LESSON CLASSIFICATION
+========================================== */
+
+/* GET CATEGORIES FOR CLASSIFICATION */
+function getOwnerCategories(level, paper) {
+  if (level === "O-Level") {
+    return [
+      "Free Previews",
+      "Composite Functions",
+      "Equations and Inequalities",
+      "Linear Programming",
+      "Loci",
+      "Lines and Planes in Three Dimensions",
+      "UNEB Examinations",
+      "Mock Examinations"
+    ];
+  }
+
+  if (level === "A-Level" && !paper) {
+    return ["Free Previews"];
+  }
+
+  if (level === "A-Level" && paper) {
+    return Object.keys(
+      libraryCatalog["A-Level"][paper] || {}
+    );
+  }
+
+  return [];
+}
+
+/* SAVE A LESSON CLASSIFICATION */
+async function saveLessonClassification(
+  lessonId,
+  level,
+  paper,
+  category,
+  button
+) {
+  if (!currentProfile || currentProfile.role !== "owner") {
+    alert("Owner access is required.");
+    return;
+  }
+
+  if (!level || !category) {
+    alert("Please select a learning level and category.");
+    return;
+  }
+
+  if (level === "A-Level" &&
+      category !== "Free Previews" &&
+      !paper) {
+    alert("Please select an A-Level paper.");
+    return;
+  }
+
+  const course = [
+    "LIBRARY",
+    level,
+    paper || "",
+    category
+  ].join("|");
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  const { error } = await db
+    .from("lessons")
+    .update({ course: course })
+    .eq("id", lessonId);
+
+  if (error) {
+    alert("Classification could not be saved: " + error.message);
+    button.disabled = false;
+    button.textContent = "Save Classification";
+    return;
+  }
+
+  alert("Lesson classification saved successfully.");
+
+  await loadOwnerLessons();
+}
+
+/* OWNER CLASSIFICATION INTERFACE */
+async function loadOwnerLessons() {
+  if (!currentProfile || currentProfile.role !== "owner") return;
+
+  const container = byId("ownerLessons");
+
+  if (!container) return;
+
+  container.innerHTML =
+    '<p class="muted">Loading owner lessons...</p>';
+
+  const { data, error } = await db
+    .from("lessons")
+    .select("id, course, title, description, kind, storage_path, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent =
+      "Unable to load lessons: " + error.message;
+    return;
+  }
+
+  byId("statLessons").textContent = (data || []).length;
+
+  if (!data || !data.length) {
+    container.innerHTML =
+      '<p class="muted">No lessons have been uploaded yet.</p>';
+    return;
+  }
+
+  container.innerHTML = "";
+
+  data.forEach(lesson => {
+    const location = getLibraryLocation(lesson);
+
+    const item = document.createElement("div");
+    item.className = "feature";
+    item.style.marginBottom = "16px";
+
+    const heading = document.createElement("h3");
+    heading.textContent = lesson.title || "Untitled lesson";
+
+    const description = document.createElement("p");
+    description.textContent =
+      lesson.description || "No description provided.";
+
+    const kind = document.createElement("p");
+    kind.className = "muted";
+    kind.textContent = lesson.kind || "Learning material";
+
+    const currentLocation = document.createElement("p");
+    currentLocation.className = "muted";
+    currentLocation.textContent =
+      "Current location: " +
+      location.level + " / " +
+      (location.paper ? location.paper + " / " : "") +
+      location.category;
+
+    const levelLabel = document.createElement("label");
+    levelLabel.textContent = "Learning level";
+
+    const levelSelect = document.createElement("select");
+
+    [
+      { value: "O-Level", text: "O Level" },
+      { value: "A-Level", text: "A Level" }
+    ].forEach(optionData => {
+      const option = document.createElement("option");
+      option.value = optionData.value;
+      option.textContent = optionData.text;
+      levelSelect.appendChild(option);
+    });
+
+    levelSelect.value = location.level;
+
+    const paperLabel = document.createElement("label");
+    paperLabel.textContent = "A-Level paper";
+
+    const paperSelect = document.createElement("select");
+
+    [
+      { value: "", text: "No paper / Free Previews" },
+      { value: "Paper 1", text: "Paper 1 — Pure Mathematics" },
+      { value: "Paper 2", text: "Paper 2 — Applied Mathematics" }
+    ].forEach(optionData => {
+      const option = document.createElement("option");
+      option.value = optionData.value;
+      option.textContent = optionData.text;
+      paperSelect.appendChild(option);
+    });
+
+    paperSelect.value = location.paper;
+
+    const categoryLabel = document.createElement("label");
+    categoryLabel.textContent = "Topic or examination category";
+
+    const categorySelect = document.createElement("select");
+
+    function refreshCategories() {
+      categorySelect.innerHTML = "";
+
+      getOwnerCategories(
+        levelSelect.value,
+        paperSelect.value
+      ).forEach(category => {
+        const option = document.createElement("option");
+        option.value = category;
+        option.textContent = category;
+        categorySelect.appendChild(option);
+      });
+
+      if (categorySelect.querySelector(
+        `option[value="${CSS.escape(location.category)}"]`
+      )) {
+        categorySelect.value = location.category;
+      }
+    }
+
+    levelSelect.addEventListener("change", () => {
+      paperSelect.value = "";
+      refreshCategories();
+    });
+
+    paperSelect.addEventListener("change", refreshCategories);
+
+    refreshCategories();
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.className = "btn btn-secondary";
+    saveButton.textContent = "Save Classification";
+
+    saveButton.addEventListener("click", () => {
+      saveLessonClassification(
+        lesson.id,
+        levelSelect.value,
+        paperSelect.value,
+        categorySelect.value,
+        saveButton
+      );
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "btn btn-danger";
+    deleteButton.textContent = "Delete Lesson";
+
+    deleteButton.addEventListener("click", async () => {
+      if (!confirm("Are you sure you want to delete this lesson?")) {
+        return;
+      }
+
+      const { error: deleteError } = await db
+        .from("lessons")
+        .delete()
+        .eq("id", lesson.id);
+
+      if (deleteError) {
+        alert("Could not delete lesson: " + deleteError.message);
+        return;
+      }
+
+      const { error: storageError } = await db.storage
+        .from("lesson-files")
+        .remove([lesson.storage_path]);
+
+      if (storageError) {
+        alert(
+          "Lesson record deleted, but its file could not be removed: " +
+          storageError.message
+        );
+      }
+
+      await loadOwnerLessons();
+    });
+
+    item.append(
+      heading,
+      description,
+      kind,
+      currentLocation,
+      levelLabel,
+      levelSelect,
+      paperLabel,
+      paperSelect,
+      categoryLabel,
+      categorySelect,
+      saveButton,
+      deleteButton
+    );
+
+    container.appendChild(item);
+  });
+}
+
+/* END OF CODE 23 PART 5 */
+/* ==========================================
+   CODE 23 PART 6
+   CONNECT SHARED LIBRARY TO DASHBOARDS
+========================================== */
+
+/* OPEN THE SHARED LIBRARY */
+function openSharedLearningLibrary() {
+  const library = byId("sharedLearningLibrary");
+
+  if (!library) return;
+
+  library.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+  /* START WITH EXISTING A-LEVEL PREVIEWS */
+  const levelSelect = byId("libraryMobileLevel");
+  const paperSelect = byId("libraryMobilePaper");
+  const topicSelect = byId("libraryMobileTopic");
+
+  if (levelSelect && paperSelect && topicSelect) {
+    levelSelect.value = "A-Level";
+    paperSelect.value = "";
+
+    updateLibraryMobileTopics();
+
+    topicSelect.value = "Free Previews";
+  }
+
+  selectLibraryCategory(
+    "A-Level",
+    "",
+    "Free Previews"
+  );
+}
+
+/* STUDENT DASHBOARD LIBRARY ACCESS */
+byId("btnStudentDashboard").addEventListener(
+  "click",
+  () => {
+    openSharedLearningLibrary();
+  }
+);
+
+/* OWNER DASHBOARD LIBRARY ACCESS */
+byId("btnOwnerDashboard").addEventListener(
+  "click",
+  () => {
+    if (
+      currentProfile &&
+      currentProfile.role === "owner"
+    ) {
+      openSharedLearningLibrary();
+    }
+  }
+);
+
+/* KEEP MOBILE SELECTORS IN SYNC WITH DESKTOP NAVIGATION */
+const originalSelectLibraryCategory =
+  selectLibraryCategory;
+
+selectLibraryCategory = function(level, paper, category) {
+  const levelSelect = byId("libraryMobileLevel");
+  const paperSelect = byId("libraryMobilePaper");
+  const topicSelect = byId("libraryMobileTopic");
+
+  if (levelSelect && paperSelect && topicSelect) {
+    levelSelect.value = level;
+    paperSelect.value = paper || "";
+
+    updateLibraryMobileTopics();
+
+    topicSelect.value = category;
+  }
+
+  originalSelectLibraryCategory(level, paper, category);
+};
+
+/* END OF CODE 23 PART 6 */
+  initialiseApp();
 </script>
 
 <div id="ownerLessons">
