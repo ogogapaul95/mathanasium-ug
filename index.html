@@ -1991,7 +1991,136 @@ a {
   }
 }
 
-/* END OF CODE 21 PART 6 */</style>
+/* END OF CODE 21 PART 6 */
+
+/* ==========================================
+   MATHNASIUM UG — CODE 23
+   PART 1: RESPONSIVE LEARNING LIBRARY
+   SHARED OWNER AND STUDENT NAVIGATION
+========================================== */
+
+.math-learning-layout {
+  display: grid;
+  grid-template-columns: 265px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  width: 100%;
+}
+
+.math-learning-sidebar {
+  background: #102344;
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 18px;
+  position: sticky;
+  top: 18px;
+  max-height: 78vh;
+  overflow-y: auto;
+}
+
+.math-learning-sidebar h3,
+.math-learning-sidebar h4 {
+  color: #ffffff;
+}
+
+.math-learning-sidebar .library-nav-item {
+  display: block;
+  width: 100%;
+  padding: 11px 13px;
+  margin: 5px 0;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 9px;
+  background: transparent;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.math-learning-sidebar .library-nav-item:hover,
+.math-learning-sidebar .library-nav-item.active {
+  background: #c9a44c;
+  color: #102344;
+  border-color: #c9a44c;
+}
+
+.math-learning-content {
+  min-width: 0;
+  width: 100%;
+}
+
+.library-section {
+  background: #ffffff;
+  border: 1px solid #e3e9f2;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.library-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.library-topic-card {
+  background: #ffffff;
+  border: 1px solid #e3e9f2;
+  border-left: 4px solid #c9a44c;
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.library-topic-card h4 {
+  color: #102344;
+  margin-top: 0;
+}
+
+.library-mobile-selector {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .math-learning-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 15px;
+  }
+
+  .library-topic-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .math-learning-layout {
+    display: block;
+  }
+
+  .math-learning-sidebar {
+    display: none;
+  }
+
+  .library-mobile-selector {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .math-learning-content {
+    width: 100%;
+  }
+
+  .library-section {
+    padding: 15px;
+  }
+
+  .library-topic-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* END OF CODE 23 PART 1 */
+</style>
   
 </head>
 <body>
@@ -2247,7 +2376,87 @@ a {
           Owner Area
         </button>
       </div>
-    </div><section id="studentView" class="page-section hidden">
+    </div>
+    <!-- ==========================================
+     CODE 23 PART 2
+     SHARED STUDENT AND OWNER LEARNING LIBRARY
+========================================== -->
+
+<section id="sharedLearningLibrary" class="card"
+  style="margin-top:20px">
+
+  <h2 class="section-title">Mathnasium Learning Library</h2>
+
+  <p class="muted">
+    Browse mathematics lessons, previews and examination resources.
+  </p>
+
+  <!-- MOBILE STEP-BY-STEP NAVIGATION -->
+  <div class="library-mobile-selector">
+
+    <div class="form-group">
+      <label for="libraryMobileLevel">Select Learning Level</label>
+      <select id="libraryMobileLevel">
+        <option value="">Choose a level</option>
+        <option value="O-Level">O Level</option>
+        <option value="A-Level">A Level</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="libraryMobilePaperGroup">
+      <label for="libraryMobilePaper">Select A-Level Paper</label>
+      <select id="libraryMobilePaper">
+        <option value="">Choose a paper</option>
+        <option value="Paper 1">Paper 1 — Pure Mathematics</option>
+        <option value="Paper 2">Paper 2 — Applied Mathematics</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="libraryMobileTopic">Select Topic or Category</label>
+      <select id="libraryMobileTopic">
+        <option value="">Choose a topic or category</option>
+      </select>
+    </div>
+
+  </div>
+
+  <!-- DESKTOP LEFT NAVIGATION AND MAIN CONTENT -->
+  <div class="math-learning-layout">
+
+    <aside class="math-learning-sidebar">
+
+      <h3>Learning Categories</h3>
+
+      <div id="libraryDesktopNav">
+        <p class="muted">
+          Learning categories will appear here.
+        </p>
+      </div>
+
+    </aside>
+
+    <main class="math-learning-content">
+
+      <div class="library-section" id="libraryMainContent">
+
+        <h3>Welcome to the Learning Library</h3>
+
+        <p class="muted">
+          Select O Level or A Level from the navigation
+          to explore available learning materials.
+        </p>
+
+      </div>
+
+    </main>
+
+  </div>
+
+</section>
+
+<!-- END OF CODE 23 PART 2 -->
+    <section id="studentView" class="page-section hidden">
   <div class="card">
     <h2 class="section-title">Student Learning Dashboard</h2>
     <p class="muted">Learn. Practise. Excel.</p>
@@ -3257,6 +3466,259 @@ async function loadStudentLessons() {
 })();
 
 /* END OF CODE 21 PART 5 */
+/* ==========================================
+   CODE 23 PART 3
+   LEARNING LIBRARY CATEGORY NAVIGATION
+========================================== */
+
+const libraryCatalog = {
+  "O-Level": {
+    "Free Previews": [],
+    "Topics": [
+      "Composite Functions",
+      "Equations and Inequalities",
+      "Linear Programming",
+      "Loci",
+      "Lines and Planes in Three Dimensions"
+    ],
+    "UNEB Examinations": [],
+    "Mock Examinations": []
+  },
+
+  "A-Level": {
+    "Free Previews": [],
+
+    "Paper 1": {
+      "Geometry, Trigonometry and Vectors": [],
+      "Algebra, Inequalities and Binomial Expansion": [],
+      "Advanced Algebra, Logarithms and Polynomials": [],
+      "Calculus — Differentiation and Integration": [],
+      "Calculus Applications, Optimisation and Differential Equations": [],
+      "UNEB Examinations": [],
+      "Mock Examinations": []
+    },
+
+    "Paper 2": {
+      "Numerical Analysis": [],
+      "Statistics and Data Analysis": [],
+      "Probability and Probability Distributions": [],
+      "Mechanics — Connected Particles and Projectiles": [],
+      "Mechanics — Forces, Inclined Planes and Friction": [],
+      "UNEB Examinations": [],
+      "Mock Examinations": []
+    }
+  }
+};
+
+let activeLibrarySelection = {
+  level: "",
+  paper: "",
+  category: ""
+};
+
+/* SELECT A LIBRARY CATEGORY */
+function selectLibraryCategory(level, paper, category) {
+  activeLibrarySelection = {
+    level: level,
+    paper: paper || "",
+    category: category
+  };
+
+  document.querySelectorAll(".library-nav-item")
+    .forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.level === level &&
+        (button.dataset.paper || "") === (paper || "") &&
+        button.dataset.category === category
+      );
+    });
+
+  const heading = document.createElement("h3");
+  heading.textContent = category;
+
+  const description = document.createElement("p");
+  description.className = "muted";
+
+  description.textContent =
+    level + (paper ? " · " + paper : "") +
+    " · Learning resources";
+
+  const content = byId("libraryMainContent");
+
+  if (content) {
+    content.replaceChildren(heading, description);
+
+    const message = document.createElement("p");
+    message.className = "muted";
+    message.textContent =
+      "Select this category to explore its available learning materials.";
+
+    content.appendChild(message);
+  }
+
+  if (typeof loadLibraryMaterials === "function") {
+    loadLibraryMaterials();
+  }
+}
+
+/* CREATE DESKTOP NAVIGATION BUTTON */
+function createLibraryNavButton(level, paper, category) {
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = "library-nav-item";
+  button.textContent = category;
+
+  button.dataset.level = level;
+  button.dataset.paper = paper || "";
+  button.dataset.category = category;
+
+  button.addEventListener("click", () => {
+    selectLibraryCategory(level, paper, category);
+  });
+
+  return button;
+}
+
+/* BUILD DESKTOP NAVIGATION */
+function renderLibraryDesktopNavigation() {
+  const navigation = byId("libraryDesktopNav");
+
+  if (!navigation) return;
+
+  navigation.replaceChildren();
+
+  Object.entries(libraryCatalog).forEach(([level, sections]) => {
+    const levelHeading = document.createElement("h4");
+    levelHeading.textContent = level === "O-Level"
+      ? "O Level"
+      : "A Level";
+
+    navigation.appendChild(levelHeading);
+
+    if (level === "O-Level") {
+      Object.entries(sections).forEach(([section, topics]) => {
+        if (section === "Topics") {
+          const heading = document.createElement("p");
+          heading.textContent = "TOPICS";
+          navigation.appendChild(heading);
+
+          topics.forEach(topic => {
+            navigation.appendChild(
+              createLibraryNavButton(level, "", topic)
+            );
+          });
+        } else {
+          navigation.appendChild(
+            createLibraryNavButton(level, "", section)
+          );
+        }
+      });
+    }
+
+    if (level === "A-Level") {
+      navigation.appendChild(
+        createLibraryNavButton(level, "", "Free Previews")
+      );
+
+      ["Paper 1", "Paper 2"].forEach(paper => {
+        const paperHeading = document.createElement("h4");
+        paperHeading.textContent =
+          paper === "Paper 1"
+            ? "Paper 1 — Pure Mathematics"
+            : "Paper 2 — Applied Mathematics";
+
+        navigation.appendChild(paperHeading);
+
+        Object.keys(sections[paper]).forEach(category => {
+          navigation.appendChild(
+            createLibraryNavButton(level, paper, category)
+          );
+        });
+      });
+    }
+  });
+}
+
+/* MOBILE LEVEL AND PAPER SELECTORS */
+function updateLibraryMobileTopics() {
+  const level = byId("libraryMobileLevel").value;
+  const paper = byId("libraryMobilePaper").value;
+  const topicSelect = byId("libraryMobileTopic");
+  const paperGroup = byId("libraryMobilePaperGroup");
+
+  topicSelect.innerHTML =
+    '<option value="">Choose a topic or category</option>';
+
+  paperGroup.style.display =
+    level === "A-Level" ? "block" : "none";
+
+  if (!level) return;
+
+  let categories = [];
+
+  if (level === "O-Level") {
+    const sections = libraryCatalog["O-Level"];
+
+    categories = [
+      "Free Previews",
+      ...sections.Topics,
+      "UNEB Examinations",
+      "Mock Examinations"
+    ];
+  }
+
+  if (level === "A-Level") {
+    if (!paper) {
+      categories = ["Free Previews"];
+    } else {
+      categories = Object.keys(
+        libraryCatalog["A-Level"][paper] || {}
+      );
+    }
+  }
+
+  categories.forEach(category => {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    topicSelect.appendChild(option);
+  });
+}
+
+/* MOBILE SELECTOR EVENTS */
+byId("libraryMobileLevel").addEventListener(
+  "change",
+  () => {
+    byId("libraryMobilePaper").value = "";
+    updateLibraryMobileTopics();
+  }
+);
+
+byId("libraryMobilePaper").addEventListener(
+  "change",
+  updateLibraryMobileTopics
+);
+
+byId("libraryMobileTopic").addEventListener(
+  "change",
+  event => {
+    const level = byId("libraryMobileLevel").value;
+    const paper = byId("libraryMobilePaper").value;
+    const category = event.target.value;
+
+    if (level && category) {
+      selectLibraryCategory(level, paper, category);
+    }
+  }
+);
+
+/* INITIALISE LIBRARY NAVIGATION */
+renderLibraryDesktopNavigation();
+updateLibraryMobileTopics();
+
+/* END OF CODE 23 PART 3 */
 initialiseApp();
 </script>
 
