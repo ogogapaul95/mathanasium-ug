@@ -5390,6 +5390,213 @@ getLibraryLocation = function(lesson) {
 
 /* END OF CODE 25 PART 1 */
   
+/* =====================================================
+   CODE 25 — PART 2 OF 4
+   DISPLAY MULTI-TOPIC RESOURCES IN LEARNER LIBRARY
+   ===================================================== */
+
+/* LOAD MATERIALS MATCHING ANY ASSIGNED DESTINATION */
+loadLibraryMaterials = async function() {
+  const container = byId("libraryMainContent");
+
+  if (!container) return;
+
+  const selection = activeLibrarySelection;
+
+  if (!selection || !selection.level || !selection.category) {
+    return;
+  }
+
+  container.innerHTML = `
+    <h3>${escapeHtml(selection.category)}</h3>
+    <p class="muted">Loading learning materials...</p>
+  `;
+
+  const { data, error } = await db
+    .from("lessons")
+    .select("id, course, title, description, kind, storage_path, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.innerHTML = "";
+
+    const message = document.createElement("p");
+    message.className = "muted";
+    message.textContent =
+      "Unable to load learning materials: " + error.message;
+
+    container.appendChild(message);
+    return;
+  }
+
+  /* A RESOURCE IS INCLUDED ONCE IF ANY DESTINATION MATCHES */
+  const lessons = (data || []).filter(lesson => {
+    const locations = getLibraryLocations(lesson);
+
+    return locations.some(location =>
+      location.level === selection.level &&
+      location.paper === selection.paper &&
+      location.category === selection.category
+    );
+  });
+
+  container.innerHTML = "";
+
+  const heading = document.createElement("h3");
+  heading.textContent = selection.category;
+  container.appendChild(heading);
+
+  const description = document.createElement("p");
+  description.className = "muted";
+  description.textContent =
+    selection.level +
+    (selection.paper ? " · " + selection.paper : "") +
+    " · " + lessons.length + " resource(s)";
+
+  container.appendChild(description);
+
+  /* KEEP THE EXISTING TOPICS-COVERED OUTLINE */
+  const subtopics = libraryTopicSubtopics
+    ? libraryTopicSubtopics[selection.category]
+    : null;
+
+  if (subtopics && subtopics.length) {
+    const outline = document.createElement("div");
+
+    outline.className = "library-section";
+    outline.style.marginBottom = "20px";
+
+    const outlineHeading = document.createElement("h3");
+    outlineHeading.textContent = "Topics covered";
+
+    const list = document.createElement("ul");
+    list.style.paddingLeft = "22px";
+    list.style.lineHeight = "1.8";
+
+    subtopics.forEach(topic => {
+      const listItem = document.createElement("li");
+      listItem.textContent = topic;
+      list.appendChild(listItem);
+    });
+
+    outline.append(outlineHeading, list);
+    container.appendChild(outline);
+  }
+
+  if (!lessons.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent =
+      "No learning materials have been assigned to this category yet.";
+
+    container.appendChild(empty);
+    return;
+  }
+
+  /* DISPLAY EACH MATCHING RESOURCE ONCE */
+  for (const lesson of lessons) {
+    const item = document.createElement("div");
+
+    item.className = "library-topic-card";
+    item.style.marginBottom = "14px";
+
+    const title = document.createElement("h4");
+    title.textContent = lesson.title || "Untitled lesson";
+
+    const details = document.createElement("p");
+    details.className = "muted";
+    details.textContent = lesson.kind || "Learning material";
+
+    const summary = document.createElement("p");
+    summary.textContent =
+      lesson.description || "No description provided.";
+
+    item.append(title, details, summary);
+
+    /* CREATE A TEMPORARY ACCESS LINK TO THE ORIGINAL FILE */
+    const { data: file, error: fileError } = await db.storage
+      .from("lesson-files")
+      .createSignedUrl(lesson.storage_path, 3600);
+
+    if (fileError || !file || !file.signedUrl) {
+      const warning = document.createElement("p");
+
+      warning.className = "muted";
+      warning.textContent =
+        "This learning file could not be opened.";
+
+      item.appendChild(warning);
+      container.appendChild(item);
+      continue;
+    }
+
+    const extension = String(lesson.storage_path || "")
+      .split(".")
+      .pop()
+      .toLowerCase();
+
+    const isVideo =
+      String(lesson.kind || "").toLowerCase().includes("video") ||
+      [
+        "mp4",
+        "mov",
+        "webm",
+        "m4v",
+        "avi",
+        "mkv",
+        "3gp",
+        "wmv"
+      ].includes(extension);
+
+    if (isVideo) {
+      const video = document.createElement("video");
+
+      video.className = "mathnasium-video-player";
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.src = file.signedUrl;
+
+      item.appendChild(video);
+
+      const fullScreenButton = document.createElement("button");
+
+      fullScreenButton.type = "button";
+      fullScreenButton.className = "mathnasium-video-fullscreen";
+      fullScreenButton.textContent = "Full Screen";
+
+      fullScreenButton.addEventListener("click", () => {
+        if (video.requestFullscreen) {
+          video.requestFullscreen().catch(() => {
+            alert("Full screen is not available on this device.");
+          });
+        } else if (video.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
+        } else {
+          alert("Please use the video player's full-screen control.");
+        }
+      });
+
+      item.appendChild(fullScreenButton);
+
+    } else {
+      const openButton = document.createElement("a");
+
+      openButton.href = file.signedUrl;
+      openButton.target = "_blank";
+      openButton.rel = "noopener noreferrer";
+      openButton.className = "btn btn-secondary";
+      openButton.textContent = "Open Learning Material";
+
+      item.appendChild(openButton);
+    }
+
+    container.appendChild(item);
+  }
+};
+
+/* END OF CODE 25 PART 2 */
+  
   initialiseApp();
 </script>
 
