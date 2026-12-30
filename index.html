@@ -5265,6 +5265,131 @@ renderLibraryDesktopNavigation();
 updateLibraryMobileTopics();
 
 /* END OF CODE 24 PART 6 */
+  
+/* =====================================================
+   CODE 25 — PART 1 OF 4
+   MULTI-TOPIC RESOURCE STORAGE FOUNDATION
+   ===================================================== */
+
+/* KEEP THE EXISTING SINGLE-TOPIC LOCATION READER */
+const originalGetLibraryLocationCode25 = getLibraryLocation;
+
+/* CHECK WHETHER A RESOURCE HAS MULTIPLE TOPIC DESTINATIONS */
+function isMultiTopicCourseCode25(lesson) {
+  return String(lesson?.course || "").startsWith("LIBRARY_MULTI|");
+}
+
+/* READ ALL TOPIC DESTINATIONS FOR A RESOURCE */
+function getLibraryLocations(lesson) {
+  const course = String(lesson?.course || "");
+
+  /* READ THE NEW MULTI-TOPIC FORMAT */
+  if (course.startsWith("LIBRARY_MULTI|")) {
+    try {
+      const saved = JSON.parse(
+        course.slice("LIBRARY_MULTI|".length)
+      );
+
+      if (!Array.isArray(saved)) return [];
+
+      return saved
+        .filter(location =>
+          location &&
+          ["O-Level", "A-Level"].includes(location.level) &&
+          typeof location.paper === "string" &&
+          typeof location.category === "string" &&
+          location.category.trim() !== ""
+        )
+        .map(location => ({
+          level: location.level,
+          paper: location.paper,
+          category: location.category.trim()
+        }));
+
+    } catch (error) {
+      console.error(
+        "Could not read multi-topic resource destinations:",
+        error
+      );
+
+      return [];
+    }
+  }
+
+  /* KEEP OLD SINGLE-TOPIC AND EXISTING PREVIEW RECORDS WORKING */
+  return [originalGetLibraryLocationCode25(lesson)];
+}
+
+/* BUILD A SAFE MULTI-TOPIC STORAGE VALUE */
+function buildMultiTopicCourse(destinations) {
+  if (!Array.isArray(destinations)) {
+    throw new Error("Topic destinations must be a list.");
+  }
+
+  const cleanDestinations = [];
+  const seen = new Set();
+
+  destinations.forEach(destination => {
+    if (!destination) return;
+
+    const level = String(destination.level || "").trim();
+    const paper = String(destination.paper || "").trim();
+    const category = String(destination.category || "").trim();
+
+    if (!["O-Level", "A-Level"].includes(level)) return;
+    if (!category) return;
+
+    const cleanPaper = level === "O-Level" ? "" : paper;
+
+    if (
+      level === "A-Level" &&
+      category !== "Free Previews" &&
+      !cleanPaper
+    ) {
+      return;
+    }
+
+    const key = JSON.stringify([
+      level,
+      cleanPaper,
+      category
+    ]);
+
+    if (seen.has(key)) return;
+
+    seen.add(key);
+
+    cleanDestinations.push({
+      level: level,
+      paper: cleanPaper,
+      category: category
+    });
+  });
+
+  if (cleanDestinations.length === 0) {
+    throw new Error("Please select at least one valid topic destination.");
+  }
+
+  return "LIBRARY_MULTI|" + JSON.stringify(cleanDestinations);
+}
+
+/* MAKE THE EXISTING LOCATION READER UNDERSTAND MULTI-TOPIC RECORDS */
+getLibraryLocation = function(lesson) {
+  if (isMultiTopicCourseCode25(lesson)) {
+    const locations = getLibraryLocations(lesson);
+
+    return locations[0] || {
+      level: "A-Level",
+      paper: "",
+      category: "Free Previews"
+    };
+  }
+
+  return originalGetLibraryLocationCode25(lesson);
+};
+
+/* END OF CODE 25 PART 1 */
+  
   initialiseApp();
 </script>
 
