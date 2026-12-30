@@ -4565,7 +4565,281 @@ function refreshSharedLibraryNavigation() {
 refreshSharedLibraryNavigation();
 
 /* END OF CODE 23 PART 8 */
-initialiseApp();
+/* ==========================================
+   CODE 24 PART 1 OF 6
+   COMPLETE O-LEVEL CURRICULUM STRUCTURE
+========================================== */
+
+const detailedLibraryCurriculum = {
+
+  "O-Level": {
+
+    themes: [
+
+      {
+        heading: "Theme 1: Numbers",
+
+        topics: [
+          "Number bases",
+          "Working with integers",
+          "Fractions, percentages and decimals",
+          "Numerical concepts (indices, surds)",
+          "Ratios and proportions"
+        ]
+      },
+
+      {
+        heading: "Theme 2: Patterns and Algebra",
+
+        topics: [
+          "Patterns and sequences",
+          "Algebra (expressions, equations)",
+          "Mapping and relations",
+          "Translation and vectors",
+          "Equations of straight lines",
+          "Inequalities and regions",
+          "Simultaneous equations",
+          "Quadratic equations",
+          "Composite functions",
+          "Equations and inequalities",
+          "Linear programming",
+          "Loci"
+        ]
+      },
+
+      {
+        heading: "Theme 3: Data and Probability",
+
+        topics: [
+          "Graphs",
+          "Set theory",
+          "Data collection, presentation and analysis",
+          "Matrices",
+          "Probability",
+          "Matrix transformations"
+        ]
+      },
+
+      {
+        heading: "Theme 4: Geometry and Measures",
+
+        topics: [
+          "Geometric construction skills",
+          "Bearings",
+          "General angle properties of geometric figures",
+          "Reflection and rotation",
+          "Business Mathematics 1 (profit, loss, commission, interest, discount)",
+          "Time and timetables",
+          "Similarities and enlargement",
+          "Circles and circle properties",
+          "Length and area properties of 2D figures",
+          "Nets, areas and volumes of solids (mensuration)",
+          "Trigonometry",
+          "Vectors",
+          "Lines and planes in three dimensions",
+          "Business Mathematics 2"
+        ]
+      }
+
+    ],
+
+    senior4ProgrammePlanner: {
+
+      heading: "Senior 4 Specific Topics (Programme Planner)",
+
+      topics: [
+        "Composite functions",
+        "Equations and inequalities",
+        "Linear programming",
+        "Loci",
+        "Lines and planes in three dimensions"
+      ]
+
+    }
+
+  }
+
+};
+
+/* END OF CODE 24 PART 1 */
+/* ==========================================
+   CODE 24 PART 2 OF 6
+   A-LEVEL PRINCIPAL MATHEMATICS PAPER 1
+========================================== */
+
+detailedLibraryCurriculum["A-Level"] =
+  detailedLibraryCurriculum["A-Level"] || {};
+
+detailedLibraryCurriculum["A-Level"].paper1 = [
+
+  {
+    heading: "Item 1: Geometry, Trigonometry and Vectors",
+
+    topics: [
+      "Coordinate geometry (gradients, straight lines, circles, midpoint/distance)",
+      "Geometrical applications (triangle geometry, circle properties, loci, conics)",
+      "Trigonometry (ratios, identities, sine/cosine rules, compound/double angles, equations, graphs)",
+      "Vectors (2D/3D, magnitude, direction, scalar/vector products, position vectors, lines and planes)"
+    ]
+  },
+
+  {
+    heading: "Item 2: Algebra, Inequalities and Binomial Expansion",
+
+    topics: [
+      "Surds, indices, logarithms, exponential equations",
+      "Quadratic and simultaneous equations",
+      "Polynomial expressions, factor/remainder theorems",
+      "Partial fractions",
+      "Permutations and combinations",
+      "Arithmetic and geometric progressions, series and summation",
+      "Binomial theorem (positive integral powers, general term, coefficients, constant terms, negative/fractional powers)",
+      "Mathematical induction",
+      "Algebraic inequalities"
+    ]
+  },
+
+  {
+    heading: "Item 3: Advanced Algebra, Logarithms and Polynomials",
+
+    topics: [
+      "Polynomial equations, cubic equations, roots",
+      "Relationships between roots and coefficients",
+      "Transformations of polynomial equations",
+      "Complex numbers (operations, modulus, argument)",
+      "Exponential and logarithmic functions/equations",
+      "Mathematical modelling with logarithms/exponentials",
+      "Further binomial expansion applications"
+    ]
+  },
+
+  {
+    heading: "Item 4: Calculus – Differentiation and Integration",
+
+    topics: [
+      "Limits and continuity",
+      "Differentiation from first principles, rules",
+      "Differentiation of polynomials, exponential/logarithmic functions",
+      "Implicit and parametric differentiation",
+      "Second derivatives, stationary points, tangents/normals",
+      "Rates of change",
+      "Integration (standard, substitution, by parts, partial fractions, definite)",
+      "Area under curves, volumes of revolution"
+    ]
+  },
+
+  {
+    heading: "Item 5: Calculus Applications, Optimisation and Differential Equations",
+
+    topics: [
+      "Maximum/minimum problems, optimisation",
+      "Applications of differentiation",
+      "Rates of change in practical situations",
+      "Approximation and errors, error propagation",
+      "First-order differential equations, separation of variables",
+      "Initial conditions",
+      "Exponential growth and decay",
+      "Real-life applications of differential equations"
+    ]
+  }
+
+];
+
+/* END OF CODE 24 PART 2 */
+/* ==========================================
+   CODE 24 PART 3 OF 6
+   A-LEVEL PRINCIPAL MATHEMATICS PAPER 2
+========================================== */
+
+detailedLibraryCurriculum["A-Level"].paper2 = [
+
+  {
+    heading: "Item 1: Numerical Analysis",
+
+    topics: [
+      "Numerical methods, approximation of roots",
+      "Graphical location of roots, linear interpolation",
+      "Newton-Raphson method, iterative methods",
+      "Convergence and accuracy",
+      "Numerical integration, trapezium rule",
+      "Comparison of numerical and exact integration",
+      "Absolute/relative/percentage error, error bounds, propagation",
+      "Algorithms, flowcharts"
+    ]
+  },
+
+  {
+    heading: "Item 2: Statistics and Data Analysis",
+
+    topics: [
+      "Data collection and presentation",
+      "Grouped/ungrouped data, frequency distributions",
+      "Cumulative frequency, histograms, frequency polygons, ogives",
+      "Measures of central tendency (mean, median, mode)",
+      "Measures of position (quartiles, deciles, percentiles)",
+      "Measures of dispersion (range, variance, standard deviation, coefficient of variation)",
+      "Scatter diagrams, correlation, Pearson's correlation coefficient",
+      "Regression",
+      "Index numbers",
+      "Sampling methods, estimation, confidence intervals",
+      "Normal distribution and data interpretation"
+    ]
+  },
+
+  {
+    heading: "Item 3: Probability and Probability Distributions",
+
+    topics: [
+      "Random experiments, sample spaces, events",
+      "Mutually exclusive and independent events",
+      "Conditional probability",
+      "Addition and multiplication rules, tree diagrams",
+      "Total probability, Bayes' theorem",
+      "Discrete random variables, probability mass functions, distribution tables",
+      "Expected value, variance of discrete random variable",
+      "Bernoulli distribution, binomial distribution",
+      "Continuous random variables, probability density functions, cumulative distribution functions",
+      "Uniform distribution, normal distribution, standard normal distribution",
+      "z-scores, normal approximation to binomial",
+      "Sampling distributions, estimation using probability distributions"
+    ]
+  },
+
+  {
+    heading: "Item 4: Mechanics – Connected Particles and Projectiles",
+
+    topics: [
+      "Newton's laws of motion",
+      "Forces acting on particles",
+      "Connected particles, pulley systems",
+      "Tension in strings, acceleration of connected particles",
+      "Equations of motion",
+      "Projectile motion (horizontal/vertical velocity components)",
+      "Time of flight, maximum height, horizontal range",
+      "Relative velocity"
+    ]
+  },
+
+  {
+    heading: "Item 5: Mechanics – Forces, Inclined Planes and Friction",
+
+    topics: [
+      "Resolution of forces",
+      "Equilibrium of particles",
+      "Motion on inclined planes",
+      "Normal reaction",
+      "Frictional forces, coefficient of friction, limiting friction",
+      "Newton's laws applied to inclined planes",
+      "Connected particles on inclined planes",
+      "Tension and acceleration",
+      "Applications of force and motion"
+    ]
+  }
+
+];
+
+/* END OF CODE 24 PART 3 */
+  initialiseApp();
 </script>
 
 <div id="ownerLessons">
