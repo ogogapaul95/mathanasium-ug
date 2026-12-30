@@ -2795,8 +2795,18 @@ async function loadOwnerLessons() {
 }
 
 /* UPLOAD LESSON */
+
+/* ==========================================
+   MATHNASIUM UG — CODE 22
+   RELIABLE LARGE-FILE UPLOADS
+   WITH REAL PROGRESS
+========================================== */
+
 byId("btnUpload").addEventListener("click", async () => {
-  if (!currentUser || !currentProfile || currentProfile.role !== "owner") {
+  const button = byId("btnUpload");
+
+  if (!currentUser || !currentProfile ||
+      currentProfile.role !== "owner") {
     showMessage("uploadMsg", "Owner access is required.", "error");
     return;
   }
@@ -2812,50 +2822,226 @@ byId("btnUpload").addEventListener("click", async () => {
     return;
   }
 
-  if (file.size > 50 * 1024 * 1024) {
-    showMessage("uploadMsg", "The file must be smaller than 50 MB.", "error");
+  const MAX_SIZE = 50 * 1024 * 1024;
+
+  if (file.size > MAX_SIZE) {
+    showMessage(
+      "uploadMsg",
+      "Your file must be smaller than 50 MB.",
+      "error"
+    );
     return;
   }
 
+  if (file.size === 0) {
+    showMessage("uploadMsg", "The selected file is empty.", "error");
+    return;
+  }
+
+  button.disabled = true;
+
+  let progressBox = byId("lessonUploadProgress");
+
+  if (!progressBox) {
+    progressBox = document.createElement("div");
+    progressBox.id = "lessonUploadProgress";
+    progressBox.style.cssText =
+      "margin-top:14px;padding:14px;background:#f4f6fa;" +
+      "border:1px solid #dce2eb;border-radius:12px;color:#102344;";
+
+    progressBox.innerHTML = `
+      <div style="display:flex;justify-content:space-between;gap:10px;">
+        <strong id="lessonUploadStatus">Preparing upload...</strong>
+        <strong id="lessonUploadPercent">0%</strong>
+      </div>
+      <div style="height:12px;background:#dce2eb;border-radius:20px;
+                  overflow:hidden;margin-top:10px;">
+        <div id="lessonUploadBar"
+             style="height:100%;width:0%;background:#c9a44c;
+                    transition:width .2s;"></div>
+      </div>
+    `;
+
+    byId("uploadMsg").insertAdjacentElement("afterend", progressBox);
+  }
+
+  const updateProgress = (percent, message) => {
+    byId("lessonUploadBar").style.width = percent + "%";
+    byId("lessonUploadPercent").textContent = percent + "%";
+    byId("lessonUploadStatus").textContent = message;
+  };
+
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
   const storagePath =
     currentUser.id + "/" + Date.now() + "_" + safeName;
 
-  showMessage("uploadMsg", "Uploading your lesson...");
+  let fileUploaded = false;
 
-  const { error: uploadError } = await db.storage
-    .from("lesson-files")
-    .upload(storagePath, file);
+  try {
+    let uploadError = null;
 
-  if (uploadError) {
-    showMessage("uploadMsg", uploadError.message, "error");
-    return;
+    if (file.size <= 6 * 1024 * 1024) {
+      updateProgress(0, "Uploading your file...");
+
+      const { error } = await db.storage
+        .from("lesson-files")
+        .upload(storagePath, file);
+
+      uploadError = error;
+
+      if (!error) {
+        fileUploaded = true;
+        updateProgress(100, "File uploaded.");
+      }
+
+    } else {
+      updateProgress(0, "Preparing secure resumable upload...");
+
+      if (!window.tus) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src =
+            "https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js";
+
+          script.onload = resolve;
+          script.onerror = () =>
+            reject(new Error("Could not load the upload library."));
+
+          document.head.appendChild(script);
+        });
+      }
+
+      if (!window.tus) {
+        throw new Error("Resumable upload library is unavailable.");
+      }
+
+      const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
+
+      if (sessionError || !sessionData.session) {
+        throw new Error("Your login session has expired. Please sign in again.");
+      }
+
+      const projectId = "gvxeojmmlqfaxzmjkbzs";
+
+      await new Promise((resolve, reject) => {
+        const upload = new tus.Upload(file, {
+          endpoint:
+            "https://" + projectId +
+            ".storage.supabase.co/storage/v1/upload/resumable",
+
+          chunkSize: 6 * 1024 * 1024,
+
+          retryDelays: [0, 3000, 5000, 10000, 20000],
+
+          headers: {
+            authorization:
+              "Bearer " + sessionData.session.access_token,
+            apikey: SUPABASE_PUBLISHABLE_KEY
+          },
+
+          uploadDataDuringCreation: true,
+          removeFingerprintOnSuccess: true,
+
+          metadata: {
+            bucketName: "lesson-files",
+            objectName: storagePath,
+            contentType: file.type || "application/octet-stream",
+            cacheControl: "3600"
+          },
+
+          onError: reject,
+
+          onProgress: (uploaded, total) => {
+            const percent = Math.min(
+              99,
+              Math.floor((uploaded / total) * 100)
+            );
+
+            updateProgress(percent, "Uploading your lesson...");
+          },
+
+          onSuccess: () => {
+            fileUploaded = true;
+            updateProgress(100, "File uploaded. Saving lesson details...");
+            resolve();
+          }
+        });
+
+        upload.findPreviousUploads()
+          .then(previous => {
+            if (previous.length) {
+              upload.resumeFromPreviousUpload(previous[0]);
+            }
+            upload.start();
+          })
+          .catch(reject);
+      });
+    }
+
+    if (uploadError) throw uploadError;
+
+    const { error: insertError } = await db
+      .from("lessons")
+      .insert({
+        course: course,
+        title: title,
+        description: description,
+        kind: kind,
+        storage_path: storagePath
+      });
+
+    if (insertError) {
+      await db.storage
+        .from("lesson-files")
+        .remove([storagePath]);
+
+      fileUploaded = false;
+      throw insertError;
+    }
+
+    byId("lessonTitle").value = "";
+    byId("lessonDescription").value = "";
+    byId("lessonFile").value = "";
+
+    updateProgress(100, "Lesson uploaded successfully!");
+
+    showMessage(
+      "uploadMsg",
+      "Lesson uploaded successfully!",
+      "success"
+    );
+
+    await loadOwnerLessons();
+
+  } catch (error) {
+    console.error("Lesson upload error:", error);
+
+    if (fileUploaded) {
+      await db.storage
+        .from("lesson-files")
+        .remove([storagePath]);
+    }
+
+    updateProgress(
+      0,
+      "Upload unsuccessful. Please try again."
+    );
+
+    showMessage(
+      "uploadMsg",
+      "Upload failed: " + (error.message || "Please check your connection."),
+      "error"
+    );
+
+  } finally {
+    button.disabled = false;
   }
-
-  const { error: insertError } = await db
-    .from("lessons")
-    .insert({
-      course: course,
-      title: title,
-      description: description,
-      kind: kind,
-      storage_path: storagePath
-    });
-
-  if (insertError) {
-    await db.storage.from("lesson-files").remove([storagePath]);
-    showMessage("uploadMsg", insertError.message, "error");
-    return;
-  }
-
-  byId("lessonTitle").value = "";
-  byId("lessonDescription").value = "";
-  byId("lessonFile").value = "";
-
-  showMessage("uploadMsg", "Lesson uploaded successfully!", "success");
-  await loadOwnerLessons();
 });
 
+/* END OF CODE 22 */
+      
 /* REFRESH OWNER DASHBOARD */
 byId("btnRefreshOwner").addEventListener("click", loadOwnerLessons);
 
