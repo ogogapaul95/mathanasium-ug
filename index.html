@@ -5597,6 +5597,443 @@ loadLibraryMaterials = async function() {
 
 /* END OF CODE 25 PART 2 */
   
+/* =====================================================
+   CODE 25 — PART 3 OF 4
+   OWNER MULTI-TOPIC ASSIGNMENT INTERFACE
+   ===================================================== */
+
+/* POPULATE A DESTINATION'S TOPIC SELECTOR */
+function populateCode25TopicSelect(level, paper, select, selectedCategory) {
+  select.replaceChildren();
+
+  const addOption = (parent, value, label) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    parent.appendChild(option);
+  };
+
+  const addGroup = group => {
+    const optgroup = document.createElement("optgroup");
+    optgroup.label = group.heading;
+
+    group.topics.forEach(topic => {
+      addOption(optgroup, topic, topic);
+    });
+
+    select.appendChild(optgroup);
+  };
+
+  if (level === "O-Level") {
+    addOption(select, "Free Previews", "Free Previews");
+
+    detailedLibraryCurriculum["O-Level"].themes.forEach(addGroup);
+
+    addGroup(
+      detailedLibraryCurriculum["O-Level"].senior4ProgrammePlanner
+    );
+
+    addOption(select, "UNEB Examinations", "UNEB Examinations");
+    addOption(select, "Mock Examinations", "Mock Examinations");
+  }
+
+  if (level === "A-Level" && !paper) {
+    addOption(select, "Free Previews", "A-Level Previews");
+  }
+
+  if (level === "A-Level" && paper) {
+    getDetailedTopicGroups("A-Level", paper).forEach(addGroup);
+
+    addOption(select, "UNEB Examinations", "UNEB Examinations");
+    addOption(select, "Mock Examinations", "Mock Examinations");
+  }
+
+  if (
+    Array.from(select.options).some(
+      option => option.value === selectedCategory
+    )
+  ) {
+    select.value = selectedCategory;
+  }
+}
+
+/* CREATE AN ADDITIONAL TOPIC DESTINATION ROW */
+function createCode25DestinationRow(location, removable = true) {
+  const row = document.createElement("div");
+
+  row.className = "code25-topic-destination";
+  row.style.cssText =
+    "padding:14px;margin:12px 0;border:1px solid #dce2eb;" +
+    "border-radius:12px;background:#f8fafc;";
+
+  const heading = document.createElement("strong");
+  heading.textContent = "Topic destination";
+  row.appendChild(heading);
+
+  const levelLabel = document.createElement("label");
+  levelLabel.textContent = "Learning level";
+
+  const levelSelect = document.createElement("select");
+  levelSelect.style.cssText = "width:100%;margin:6px 0 12px;";
+
+  [
+    ["O-Level", "O Level"],
+    ["A-Level", "A Level"]
+  ].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    levelSelect.appendChild(option);
+  });
+
+  const paperLabel = document.createElement("label");
+  paperLabel.textContent = "A-Level paper";
+
+  const paperSelect = document.createElement("select");
+  paperSelect.style.cssText = "width:100%;margin:6px 0 12px;";
+
+  [
+    ["", "No paper / Free Previews"],
+    ["Paper 1", "Paper 1 — Pure Mathematics"],
+    ["Paper 2", "Paper 2 — Applied Mathematics"]
+  ].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    paperSelect.appendChild(option);
+  });
+
+  const categoryLabel = document.createElement("label");
+  categoryLabel.textContent = "Topic or examination category";
+
+  const categorySelect = document.createElement("select");
+  categorySelect.style.cssText = "width:100%;margin:6px 0 12px;";
+
+  const refresh = () => {
+    populateCode25TopicSelect(
+      levelSelect.value,
+      paperSelect.value,
+      categorySelect,
+      ""
+    );
+  };
+
+  levelSelect.addEventListener("change", () => {
+    paperSelect.value = "";
+    refresh();
+  });
+
+  paperSelect.addEventListener("change", refresh);
+
+  levelSelect.value = location.level || "A-Level";
+  paperSelect.value = location.paper || "";
+
+  refresh();
+
+  if (location.category) {
+    categorySelect.value = location.category;
+  }
+
+  row.append(
+    levelLabel,
+    levelSelect,
+    paperLabel,
+    paperSelect,
+    categoryLabel,
+    categorySelect
+  );
+
+  if (removable) {
+    const removeButton = document.createElement("button");
+
+    removeButton.type = "button";
+    removeButton.className = "btn btn-danger code25-remove-topic";
+    removeButton.textContent = "Remove this destination";
+
+    row.appendChild(removeButton);
+  }
+
+  return row;
+}
+
+/* EXTEND THE EXISTING OWNER DASHBOARD */
+const originalLoadOwnerLessonsCode25 = loadOwnerLessons;
+
+loadOwnerLessons = async function() {
+  await originalLoadOwnerLessonsCode25();
+
+  const { data, error } = await db
+    .from("lessons")
+    .select("id, course, title, description, kind, storage_path, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error || !data) return;
+
+  const items = document.querySelectorAll(
+    "#ownerLessons .feature"
+  );
+
+  items.forEach((item, index) => {
+    const lesson = data[index];
+
+    if (!lesson) return;
+
+    const selects = item.querySelectorAll("select");
+
+    if (selects.length < 3) return;
+
+    item.dataset.code25LessonId = lesson.id;
+
+    const locations = getLibraryLocations(lesson);
+
+    if (!locations.length) return;
+
+    const currentLocation = item.querySelector("p.muted");
+
+    const saveButton = Array.from(
+      item.querySelectorAll("button")
+    ).find(button =>
+      button.textContent.trim() === "Save Classification"
+    );
+
+    if (saveButton) {
+      saveButton.style.display = "none";
+    }
+
+    const panel = document.createElement("div");
+
+    panel.className = "code25-topic-panel";
+    panel.style.marginTop = "16px";
+
+    const panelHeading = document.createElement("h4");
+    panelHeading.textContent = "Topic destinations";
+
+    const help = document.createElement("p");
+    help.className = "muted";
+    help.textContent =
+      "Assign this resource to every curriculum topic it covers. " +
+      "The original file will be stored only once.";
+
+    const rows = document.createElement("div");
+    rows.className = "code25-topic-rows";
+
+    /* REUSE THE EXISTING FIRST DESTINATION SELECTORS */
+    const firstRow = document.createElement("div");
+
+    firstRow.className = "code25-topic-destination";
+    firstRow.style.cssText =
+      "padding:14px;margin:12px 0;border:1px solid #dce2eb;" +
+      "border-radius:12px;background:#f8fafc;";
+
+    const firstHeading = document.createElement("strong");
+    firstHeading.textContent = "Topic destination 1";
+
+    firstRow.appendChild(firstHeading);
+
+    const firstSelects = Array.from(selects).slice(0, 3);
+
+    firstSelects.forEach(select => {
+      const label = select.previousElementSibling;
+
+      if (label && label.tagName === "LABEL") {
+        firstRow.appendChild(label);
+      }
+
+      select.style.cssText = "width:100%;margin:6px 0 12px;";
+      firstRow.appendChild(select);
+    });
+
+    rows.appendChild(firstRow);
+
+    /* RESTORE ANY PREVIOUSLY SAVED ADDITIONAL DESTINATIONS */
+    locations.slice(1).forEach(location => {
+      rows.appendChild(
+        createCode25DestinationRow(location, true)
+      );
+    });
+
+    const addButton = document.createElement("button");
+
+    addButton.type = "button";
+    addButton.className = "btn btn-secondary code25-add-topic";
+    addButton.textContent = "+ Add another topic destination";
+
+    panel.append(
+      panelHeading,
+      help,
+      rows,
+      addButton
+    );
+
+    if (currentLocation) {
+      currentLocation.style.display = "none";
+    }
+
+    item.appendChild(panel);
+  });
+};
+
+/* END OF CODE 25 PART 3 */
+   
+/* CODE 25 PART 4 — SAVE MULTI-TOPIC ASSIGNMENTS */
+
+const originalLoadOwnerLessonsCode25Part3 = loadOwnerLessons;
+
+loadOwnerLessons = async function() {
+  await originalLoadOwnerLessonsCode25Part3();
+
+  const items = document.querySelectorAll(
+    "#ownerLessons .feature"
+  );
+
+  items.forEach(item => {
+    const panel = item.querySelector(".code25-topic-panel");
+    if (!panel) return;
+
+    const rows = panel.querySelector(".code25-topic-rows");
+    const addButton = panel.querySelector(".code25-add-topic");
+
+    if (!rows || !addButton) return;
+
+    /* RESTORE THE RESOURCE TYPE LABEL */
+    const mutedParagraphs = Array.from(
+      item.querySelectorAll("p.muted")
+    );
+
+    const currentLocation = mutedParagraphs.find(p =>
+      p.textContent.trim().startsWith("Current location:")
+    );
+
+    const kindParagraph = mutedParagraphs.find(p =>
+      !p.textContent.trim().startsWith("Current location:")
+    );
+
+    if (kindParagraph) kindParagraph.style.display = "";
+    if (currentLocation) currentLocation.style.display = "none";
+
+    /* ADD ANOTHER TOPIC */
+    addButton.onclick = function() {
+      const firstRow = rows.querySelector(
+        ".code25-topic-destination"
+      );
+
+      const firstSelects = firstRow
+        ? firstRow.querySelectorAll("select")
+        : [];
+
+      const newLocation = {
+        level: firstSelects[0]?.value || "A-Level",
+        paper: firstSelects[1]?.value || "Paper 2",
+        category: ""
+      };
+
+      rows.appendChild(
+        createCode25DestinationRow(newLocation, true)
+      );
+    };
+
+    /* REMOVE AN EXTRA TOPIC */
+    panel.addEventListener("click", function(event) {
+      const removeButton = event.target.closest(
+        ".code25-remove-topic"
+      );
+
+      if (!removeButton || !panel.contains(removeButton)) return;
+
+      const destinationRow = removeButton.closest(
+        ".code25-topic-destination"
+      );
+
+      if (destinationRow) destinationRow.remove();
+    });
+
+    /* SAVE ALL TOPIC ASSIGNMENTS */
+    if (panel.querySelector(".code25-save-all")) return;
+
+    const saveButton = document.createElement("button");
+
+    saveButton.type = "button";
+    saveButton.className = "code25-save-all";
+    saveButton.textContent = "Save All Topic Assignments";
+
+    saveButton.style.cssText =
+      "margin-top:12px;padding:12px 18px;" +
+      "background:#12345a;color:white;border:0;" +
+      "border-radius:8px;font-weight:600;cursor:pointer;";
+
+    saveButton.onclick = async function() {
+      if (!currentProfile || currentProfile.role !== "owner") {
+        alert("Only the owner can change resource classifications.");
+        return;
+      }
+
+      const lessonId = item.dataset.code25LessonId;
+
+      if (!lessonId) {
+        alert("Resource ID not found. Please refresh the dashboard.");
+        return;
+      }
+
+      let course;
+
+      try {
+        const destinationRows = rows.querySelectorAll(
+          ".code25-topic-destination"
+        );
+
+        const destinations = Array.from(destinationRows).map(row => {
+          const selects = row.querySelectorAll("select");
+
+          return {
+            level: selects[0]?.value || "",
+            paper: selects[1]?.value || "",
+            category: selects[2]?.value || ""
+          };
+        });
+
+        course = buildMultiTopicCourse(destinations);
+
+      } catch (error) {
+        alert(error.message || "Please check the selected topics.");
+        return;
+      }
+
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving assignments...";
+
+      try {
+        const { error } = await supabase
+          .from("lessons")
+          .update({ course: course })
+          .eq("id", lessonId);
+
+        if (error) throw error;
+
+        alert(
+          "All topic assignments have been saved successfully."
+        );
+
+        await loadOwnerLessons();
+
+      } catch (error) {
+        console.error("Multi-topic save failed:", error);
+
+        alert(
+          "Unable to save assignments: " +
+          (error.message || "Please try again.")
+        );
+
+        saveButton.disabled = false;
+        saveButton.textContent = "Save All Topic Assignments";
+      }
+    };
+
+    panel.appendChild(saveButton);
+  });
+};
+
+/* END OF CODE 25 PART 4 */
+  
   initialiseApp();
 </script>
 
