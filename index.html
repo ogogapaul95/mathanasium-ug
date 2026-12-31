@@ -2668,6 +2668,66 @@ a {
   <p class="muted">
     View and manage learner subscription records.
   </p>
+  
+  <!-- CODE 28 PART 1: OWNER SUBSCRIPTION PRICE SETTINGS -->
+
+  <div class="feature" style="margin-top:20px">
+
+    <h3>Subscription Plan Prices</h3>
+
+    <p class="muted">
+      Set and update the official prices for learner subscriptions.
+    </p>
+
+    <div class="feature-grid" style="margin-top:15px">
+
+      <div>
+        <label for="monthlyPlanPrice">Monthly Subscription Price (UGX)</label>
+        <input
+          type="number"
+          id="monthlyPlanPrice"
+          min="1"
+          step="1"
+          placeholder="Price will load securely"
+          style="width:100%;margin-top:8px;padding:12px;border-radius:8px;"
+        >
+        <p class="muted">Monthly validity: 30 days</p>
+      </div>
+
+      <div>
+        <label for="annualPlanPrice">Annual Subscription Price (UGX)</label>
+        <input
+          type="number"
+          id="annualPlanPrice"
+          min="1"
+          step="1"
+          placeholder="Price will load securely"
+          style="width:100%;margin-top:8px;padding:12px;border-radius:8px;"
+        >
+        <p class="muted">Annual validity: 12 months</p>
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      id="saveSubscriptionPrices"
+      class="btn"
+      disabled
+      style="margin-top:18px"
+    >
+      Save Subscription Prices
+    </button>
+
+    <p class="muted" style="margin-top:10px">
+      Price editing will become available after secure server-side
+      owner verification is connected.
+    </p>
+
+  </div>
+
+  <!-- END OF CODE 28 PART 1 -->
+  
 
   <div class="feature-grid">
 
