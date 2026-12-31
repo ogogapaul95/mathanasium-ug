@@ -7601,14 +7601,21 @@ ownerVerificationTestButton.addEventListener("click", async () => {
         )
         .join("\n");
 
-      output.style.display = "block";
+            output.style.display = "block";
 
       message.textContent =
         `Success! ${data.generated_count} activation code(s) generated. Save these codes securely now.`;
 
     } catch (error) {
-      message.textContent =
-        "Generation failed: " + error.message;
+      const details = [
+        "Generation failed: " + (error.message || "Unknown error"),
+        "Error type: " + (error.name || "Unknown"),
+        "Browser online: " + (navigator.onLine ? "Yes" : "No")
+      ];
+
+      message.textContent = details.join(" | ");
+
+      console.error("Mathnasium activation code generation error:", error);
 
     } finally {
       generateButton.disabled = false;
@@ -7620,7 +7627,7 @@ ownerVerificationTestButton.addEventListener("click", async () => {
 })();
 
 /* END OWNER ACTIVATION CODE GENERATOR */
-  
+
   initialiseApp();
 </script>
 
