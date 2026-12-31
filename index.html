@@ -3902,7 +3902,7 @@ async function loadStudentLessons() {
 
     const { data: file, error: fileError } = await db.storage
       .from("lesson-files")
-      .createSignedUrl(lesson.storage_path, 3600);
+      .createSignedUrl(lesson.storage_path, 300);
 
     if (fileError || !file || !file.signedUrl) {
       const warning = document.createElement("p");
@@ -4392,7 +4392,7 @@ async function loadLibraryMaterials() {
 
     const { data: file, error: fileError } = await db.storage
       .from("lesson-files")
-      .createSignedUrl(lesson.storage_path, 3600);
+      .createSignedUrl(lesson.storage_path, 300);
 
     if (fileError || !file || !file.signedUrl) {
       const warning = document.createElement("p");
