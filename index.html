@@ -7343,6 +7343,68 @@ buildMultiTopicCourse = function(destinations) {
 };
 
 /* END OF CODE 30 PART 1 */
+  /* TEMPORARY OWNER VERIFICATION TEST */
+
+const ownerVerificationTestPanel = document.createElement("div");
+ownerVerificationTestPanel.className = "feature";
+ownerVerificationTestPanel.style.marginTop = "20px";
+
+const ownerVerificationTestButton = document.createElement("button");
+ownerVerificationTestButton.type = "button";
+ownerVerificationTestButton.className = "btn";
+ownerVerificationTestButton.textContent = "Test Secure Owner Verification";
+
+const ownerVerificationTestResult = document.createElement("p");
+ownerVerificationTestResult.className = "muted";
+ownerVerificationTestResult.textContent =
+  "Tap the button to verify your owner account.";
+
+ownerVerificationTestPanel.appendChild(ownerVerificationTestButton);
+ownerVerificationTestPanel.appendChild(ownerVerificationTestResult);
+
+const ownerViewForVerificationTest = byId("ownerView");
+
+if (ownerViewForVerificationTest) {
+  ownerViewForVerificationTest.appendChild(ownerVerificationTestPanel);
+}
+
+ownerVerificationTestButton.addEventListener("click", async () => {
+  ownerVerificationTestButton.disabled = true;
+  ownerVerificationTestResult.textContent = "Checking owner permissions...";
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "owner-generate-codes",
+      { body: {} }
+    );
+
+    if (error) {
+      let message = error.message || "Verification failed.";
+
+      try {
+        const details = await error.context?.json();
+        if (details?.error) message = details.error;
+      } catch {}
+
+      ownerVerificationTestResult.textContent =
+        "Verification failed: " + message;
+    } else if (data?.owner_verified === true) {
+      ownerVerificationTestResult.textContent =
+        "SUCCESS: Mathnasium UG owner verified.";
+    } else {
+      ownerVerificationTestResult.textContent =
+        "Unexpected response: " + JSON.stringify(data);
+    }
+
+  } catch (error) {
+    ownerVerificationTestResult.textContent =
+      "Test error: " + error.message;
+  } finally {
+    ownerVerificationTestButton.disabled = false;
+  }
+});
+
+/* END TEMPORARY OWNER VERIFICATION TEST */
   
   initialiseApp();
 </script>
