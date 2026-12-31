@@ -2751,6 +2751,62 @@ a {
 
   <!-- END OF CODE 28 PART 1 -->
   
+<!-- CODE 32 PART 1: ACTIVATION CODE GENERATION INTERFACE -->
+
+<div class="feature" id="ownerActivationCodeManager"
+     style="margin-top:22px">
+
+  <h3>Eight-Digit Activation Code Management</h3>
+
+  <p class="muted">
+    Prepare monthly and annual learner subscription codes.
+  </p>
+
+  <label for="activationCodePlan">
+    Subscription Plan
+  </label>
+
+  <select id="activationCodePlan"
+          disabled
+          style="width:100%;padding:12px;margin-top:8px">
+    <option value="monthly">Monthly — 30 Days</option>
+    <option value="annual">Annual — 12 Months</option>
+  </select>
+
+  <label for="activationCodeQuantity"
+         style="display:block;margin-top:16px">
+    Number of Codes
+  </label>
+
+  <input
+    id="activationCodeQuantity"
+    type="number"
+    min="1"
+    max="100"
+    value="1"
+    disabled
+    style="width:100%;padding:12px;margin-top:8px"
+  >
+
+  <button
+    type="button"
+    id="generateActivationCodes"
+    class="btn"
+    disabled
+    style="width:100%;margin-top:18px;opacity:0.55"
+  >
+    Generate Eight-Digit Codes
+  </button>
+
+  <p class="muted" style="margin-top:12px">
+    Code generation is locked until secure server-side
+    owner verification is connected.
+  </p>
+
+</div>
+
+<!-- END OF CODE 32 PART 1 -->
+  
 
   <div class="feature-grid">
 
