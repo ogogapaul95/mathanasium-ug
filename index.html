@@ -7023,6 +7023,48 @@ document.addEventListener("keydown", function(event) {
 
 /* END OF CODE 29 PART 3 */
   
+/* =====================================================
+   CODE 29 — PART 4
+   RESET ACTIVATION FORM WHEN MODAL OPENS
+   ===================================================== */
+
+const previousSubscriptionModalCode29 =
+  showSubscriptionAccessModal;
+
+showSubscriptionAccessModal = function() {
+
+  const codeInput = document.getElementById(
+    "subscriptionActivationCode"
+  );
+
+  const activateButton = document.getElementById(
+    "redeemSubscriptionCodeButton"
+  );
+
+  const message = document.getElementById(
+    "subscriptionAccessMessage"
+  );
+
+  if (codeInput) {
+    codeInput.value = "";
+  }
+
+  if (activateButton) {
+    activateButton.disabled = true;
+    activateButton.style.opacity = "0.55";
+  }
+
+  if (message) {
+    message.textContent =
+      "Secure code activation will be enabled after the subscription backend is connected.";
+  }
+
+  previousSubscriptionModalCode29();
+};
+
+/* END OF CODE 29 PART 4 */
+  
+  
         
   initialiseApp();
 </script>
