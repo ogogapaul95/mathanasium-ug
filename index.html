@@ -7064,6 +7064,72 @@ showSubscriptionAccessModal = function() {
 
 /* END OF CODE 29 PART 4 */
   
+/* =====================================================
+   CODE 29 — PART 5
+   SUBSCRIPTION MODAL ACCESSIBILITY
+   ===================================================== */
+
+const subscriptionModalAccessibilityCode29 =
+  document.getElementById("subscriptionAccessModal");
+
+if (subscriptionModalAccessibilityCode29) {
+
+  subscriptionModalAccessibilityCode29.setAttribute(
+    "role",
+    "dialog"
+  );
+
+  subscriptionModalAccessibilityCode29.setAttribute(
+    "aria-modal",
+    "true"
+  );
+
+  subscriptionModalAccessibilityCode29.setAttribute(
+    "aria-label",
+    "Mathnasium UG subscription access"
+  );
+}
+
+const subscriptionCodeAccessibilityCode29 =
+  document.getElementById("subscriptionActivationCode");
+
+if (subscriptionCodeAccessibilityCode29) {
+
+  subscriptionCodeAccessibilityCode29.setAttribute(
+    "aria-label",
+    "Enter your eight-digit subscription activation code"
+  );
+
+  subscriptionCodeAccessibilityCode29.setAttribute(
+    "pattern",
+    "[0-9]{8}"
+  );
+
+  subscriptionCodeAccessibilityCode29.setAttribute(
+    "inputmode",
+    "numeric"
+  );
+}
+
+const subscriptionMessageAccessibilityCode29 =
+  document.getElementById("subscriptionAccessMessage");
+
+if (subscriptionMessageAccessibilityCode29) {
+
+  subscriptionMessageAccessibilityCode29.setAttribute(
+    "role",
+    "status"
+  );
+
+  subscriptionMessageAccessibilityCode29.setAttribute(
+    "aria-live",
+    "polite"
+  );
+}
+
+/* END OF CODE 29 PART 5 */
+  
+  
   
         
   initialiseApp();
