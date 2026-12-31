@@ -7129,6 +7129,59 @@ if (subscriptionMessageAccessibilityCode29) {
 
 /* END OF CODE 29 PART 5 */
   
+/* =====================================================
+   CODE 29 — PART 6
+   RESTORE FOCUS AFTER CLOSING MODAL
+   ===================================================== */
+
+let subscriptionPreviousFocusCode29 = null;
+
+const subscriptionModalFocusCode29 =
+  document.getElementById("subscriptionAccessModal");
+
+if (subscriptionModalFocusCode29) {
+
+  subscriptionModalFocusCode29.addEventListener(
+    "focusin",
+    function() {
+      if (
+        document.activeElement &&
+        document.activeElement !== subscriptionModalFocusCode29
+      ) {
+        subscriptionPreviousFocusCode29 =
+          document.activeElement;
+      }
+    }
+  );
+
+  subscriptionModalFocusCode29.addEventListener(
+    "click",
+    function(event) {
+
+      const closeControl =
+        event.target.closest(
+          "#closeSubscriptionAccessModal"
+        );
+
+      const clickedBackdrop =
+        event.target === subscriptionModalFocusCode29;
+
+      if (closeControl || clickedBackdrop) {
+
+        if (
+          subscriptionPreviousFocusCode29 &&
+          typeof subscriptionPreviousFocusCode29.focus === "function"
+        ) {
+          subscriptionPreviousFocusCode29.focus();
+        }
+      }
+    }
+  );
+}
+
+/* END OF CODE 29 PART 6 */
+  
+  
   
   
         
