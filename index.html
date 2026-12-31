@@ -7406,6 +7406,221 @@ ownerVerificationTestButton.addEventListener("click", async () => {
 
 /* END TEMPORARY OWNER VERIFICATION TEST */
   
+/* =====================================================
+   MATHNASIUM UG — OWNER ACTIVATION CODE GENERATOR
+   ===================================================== */
+
+(function setupOwnerCodeGenerator() {
+  const ownerView = document.getElementById("ownerView");
+
+  if (!ownerView || document.getElementById("ownerCodeGenerator")) {
+    return;
+  }
+
+  const panel = document.createElement("div");
+  panel.id = "ownerCodeGenerator";
+  panel.className = "feature";
+  panel.style.marginTop = "20px";
+
+  panel.innerHTML = `
+    <h3>Generate Activation Codes</h3>
+    <p class="muted">
+      Generate secure eight-digit subscription codes.
+    </p>
+
+    <label for="ownerCodePlan">Subscription Plan</label>
+    <select id="ownerCodePlan">
+      <option value="">Loading available plans...</option>
+    </select>
+
+    <label for="ownerCodeQuantity" style="margin-top:12px">
+      Number of Codes (1–50)
+    </label>
+    <input
+      id="ownerCodeQuantity"
+      type="number"
+      min="1"
+      max="50"
+      step="1"
+      value="1"
+    >
+
+    <button
+      type="button"
+      id="ownerGenerateCodesButton"
+      style="margin-top:14px"
+    >
+      Generate Codes
+    </button>
+
+    <p id="ownerCodeGeneratorMessage"
+       class="muted"
+       style="margin-top:12px">
+      Loading subscription plans...
+    </p>
+
+    <pre
+      id="ownerGeneratedCodes"
+      style="
+        white-space:pre-wrap;
+        overflow-wrap:anywhere;
+        margin-top:12px;
+        padding:12px;
+        background:#09172c;
+        color:white;
+        border-radius:9px;
+        display:none;
+      "
+    ></pre>
+  `;
+
+  ownerView.appendChild(panel);
+
+  const planSelect = document.getElementById("ownerCodePlan");
+  const quantityInput = document.getElementById("ownerCodeQuantity");
+  const generateButton = document.getElementById(
+    "ownerGenerateCodesButton"
+  );
+  const message = document.getElementById(
+    "ownerCodeGeneratorMessage"
+  );
+  const output = document.getElementById("ownerGeneratedCodes");
+
+  let plansLoaded = false;
+
+  async function loadOwnerSubscriptionPlans() {
+    if (plansLoaded) return true;
+
+    message.textContent = "Loading available subscription plans...";
+
+    const { data, error } = await db
+      .from("subscription_plans")
+      .select("plan")
+      .eq("active", true);
+
+    if (error) {
+      message.textContent =
+        "Could not load plans: " + error.message;
+      return false;
+    }
+
+    if (!data || data.length === 0) {
+      message.textContent = "No active subscription plans found.";
+      return false;
+    }
+
+    planSelect.innerHTML =
+      '<option value="">Select a subscription plan</option>';
+
+    data.forEach((item) => {
+      const option = document.createElement("option");
+      option.value = item.plan;
+      option.textContent = item.plan;
+      planSelect.appendChild(option);
+    });
+
+    plansLoaded = true;
+    message.textContent = "Choose a plan and quantity, then generate codes.";
+
+    return true;
+  }
+
+  planSelect.addEventListener("focus", () => {
+    loadOwnerSubscriptionPlans();
+  });
+
+  generateButton.addEventListener("click", async () => {
+    if (currentProfile?.role !== "owner") {
+      message.textContent = "Owner access required.";
+      return;
+    }
+
+    const plansReady = await loadOwnerSubscriptionPlans();
+
+    if (!plansReady) return;
+
+    const plan = planSelect.value;
+    const quantity = Number(quantityInput.value);
+
+    if (!plan) {
+      message.textContent = "Please select a subscription plan.";
+      return;
+    }
+
+    if (
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > 50
+    ) {
+      message.textContent = "Enter a quantity from 1 to 50.";
+      return;
+    }
+
+    generateButton.disabled = true;
+    generateButton.textContent = "Generating...";
+    output.style.display = "none";
+    output.textContent = "";
+    message.textContent = "Generating secure activation codes...";
+
+    try {
+      const { data, error } = await db.functions.invoke(
+        "owner-generate-codes",
+        {
+          body: {
+            plan: plan,
+            quantity: quantity
+          }
+        }
+      );
+
+      if (error) {
+        let errorMessage = error.message || "Generation failed.";
+
+        try {
+          const details = await error.context?.json();
+          if (details?.error) {
+            errorMessage = details.error;
+          }
+        } catch {}
+
+        throw new Error(errorMessage);
+      }
+
+      if (
+        data?.success !== true ||
+        !Array.isArray(data.codes)
+      ) {
+        throw new Error(
+          data?.error || "Unexpected response from the server."
+        );
+      }
+
+      output.textContent = data.codes
+        .map((item, index) =>
+          `${index + 1}. ${item.code} — ${item.plan}`
+        )
+        .join("\n");
+
+      output.style.display = "block";
+
+      message.textContent =
+        `Success! ${data.generated_count} activation code(s) generated. Save these codes securely now.`;
+
+    } catch (error) {
+      message.textContent =
+        "Generation failed: " + error.message;
+
+    } finally {
+      generateButton.disabled = false;
+      generateButton.textContent = "Generate Codes";
+    }
+  });
+
+  loadOwnerSubscriptionPlans();
+})();
+
+/* END OWNER ACTIVATION CODE GENERATOR */
+  
   initialiseApp();
 </script>
 
