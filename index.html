@@ -6670,6 +6670,319 @@ document.addEventListener("DOMContentLoaded", function() {
 
 /* END OF CODE 27 PART 3 */
   
+/* =====================================================
+   CODE 29 — PART 1
+   LEARNER SUBSCRIPTION ACCESS POP-UP
+   ===================================================== */
+
+function ensureSubscriptionAccessModal() {
+  if (document.getElementById("subscriptionAccessModal")) {
+    return;
+  }
+
+  const modal = document.createElement("div");
+  modal.id = "subscriptionAccessModal";
+
+  modal.style.cssText = `
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(8, 19, 38, 0.82);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  `;
+
+  modal.innerHTML = `
+    <div style="
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 2px solid #c9a44c;
+      border-radius: 18px;
+      padding: 24px;
+      box-sizing: border-box;
+      color: #102344;
+      box-shadow: 0 15px 45px rgba(0,0,0,0.25);
+    ">
+
+      <h2 style="
+        color: #102344;
+        margin-top: 0;
+        text-align: center;
+      ">
+        Unlock This Topic
+      </h2>
+
+      <p style="
+        text-align: center;
+        color: #526078;
+        line-height: 1.6;
+      ">
+        This learning topic requires an active
+        Mathnasium UG subscription.
+      </p>
+
+      <button
+        type="button"
+        id="subscriptionSubscribeButton"
+        class="btn btn-primary"
+        style="width:100%;margin:12px 0;"
+      >
+        Subscribe
+      </button>
+
+      <div style="
+        border-top: 1px solid #e3e9f2;
+        margin: 20px 0;
+      "></div>
+
+      <h3 style="text-align:center;">
+        Already have an activation code?
+      </h3>
+
+      <p style="
+        text-align:center;
+        color:#526078;
+        font-size:14px;
+      ">
+        Enter your eight-digit activation code below.
+      </p>
+
+      <input
+        id="subscriptionActivationCode"
+        type="text"
+        inputmode="numeric"
+        maxlength="8"
+        autocomplete="off"
+        placeholder="Enter 8-digit code"
+        style="
+          width:100%;
+          box-sizing:border-box;
+          padding:14px;
+          border:1px solid #c9a44c;
+          border-radius:9px;
+          font-size:18px;
+          text-align:center;
+          letter-spacing:5px;
+          margin:8px 0 12px;
+        "
+      >
+
+      <button
+        type="button"
+        id="redeemSubscriptionCodeButton"
+        class="btn btn-primary"
+        disabled
+        style="width:100%;opacity:0.55;"
+      >
+        Activate Code
+      </button>
+
+      <p
+        id="subscriptionAccessMessage"
+        style="
+          color:#526078;
+          font-size:13px;
+          text-align:center;
+          margin-top:14px;
+        "
+      >
+        Secure code activation will be enabled
+        after the subscription backend is connected.
+      </p>
+
+      <button
+        type="button"
+        id="closeSubscriptionAccessModal"
+        style="
+          display:block;
+          margin:18px auto 0;
+          background:none;
+          border:none;
+          color:#526078;
+          cursor:pointer;
+          padding:8px;
+        "
+      >
+        Close
+      </button>
+
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const closeButton = document.getElementById(
+    "closeSubscriptionAccessModal"
+  );
+
+  closeButton.addEventListener("click", function() {
+    modal.style.display = "none";
+  });
+
+  modal.addEventListener("click", function(event) {
+    if (event.target === modal) {
+      modal.style.display = "none";
+    }
+  });
+
+  const codeInput = document.getElementById(
+    "subscriptionActivationCode"
+  );
+
+  codeInput.addEventListener("input", function() {
+    this.value = this.value.replace(/\D/g, "").slice(0, 8);
+  });
+
+  const subscribeButton = document.getElementById(
+    "subscriptionSubscribeButton"
+  );
+
+  subscribeButton.addEventListener("click", function() {
+    document.getElementById(
+      "subscriptionAccessMessage"
+    ).textContent =
+      "Subscription payment options will be connected securely.";
+  });
+}
+
+function showSubscriptionAccessModal() {
+  ensureSubscriptionAccessModal();
+
+  const modal = document.getElementById(
+    "subscriptionAccessModal"
+  );
+
+  if (modal) {
+    modal.style.display = "flex";
+  }
+}
+
+/* CREATE THE POP-UP READY FOR LEARNER ACCESS CONTROL */
+ensureSubscriptionAccessModal();
+
+/* END OF CODE 29 PART 1 */
+  
+  
+/* =====================================================
+   CODE 29 — PART 2
+   PROTECT PAID TOPIC NAVIGATION
+   ===================================================== */
+
+/*
+  Temporary status until secure subscription
+  verification is connected to the backend.
+*/
+let learnerHasVerifiedActiveSubscriptionCode29 = false;
+
+/* PRESERVE THE EXISTING LIBRARY NAVIGATION */
+const originalSelectLibraryCategoryCode29 =
+  selectLibraryCategory;
+
+/* CHECK ACCESS BEFORE OPENING A LIBRARY CATEGORY */
+selectLibraryCategory = function(level, paper, category) {
+
+  const isOwner =
+    currentProfile?.role === "owner";
+
+  const isFreePreview =
+    category === "Free Previews";
+
+  const hasActiveSubscription =
+    learnerHasVerifiedActiveSubscriptionCode29 === true;
+
+  /*
+    Owners, free previews and learners with
+    verified active subscriptions may proceed.
+  */
+  if (
+    isOwner ||
+    isFreePreview ||
+    hasActiveSubscription
+  ) {
+    return originalSelectLibraryCategoryCode29(
+      level,
+      paper,
+      category
+    );
+  }
+
+  /* STOP UNVERIFIED ACCESS TO PAID TOPICS */
+  showSubscriptionAccessModal();
+
+  const message = document.getElementById(
+    "subscriptionAccessMessage"
+  );
+
+  if (message) {
+    message.textContent =
+      "This topic requires an active subscription. " +
+      "Subscribe or use your eight-digit activation code. " +
+      "Secure activation is being connected.";
+  }
+
+  return;
+};
+
+/* ENABLE THE CODE BUTTON ONLY AFTER EIGHT DIGITS */
+const activationCodeInputCode29 =
+  document.getElementById(
+    "subscriptionActivationCode"
+  );
+
+const redeemCodeButtonCode29 =
+  document.getElementById(
+    "redeemSubscriptionCodeButton"
+  );
+
+if (
+  activationCodeInputCode29 &&
+  redeemCodeButtonCode29
+) {
+
+  activationCodeInputCode29.addEventListener(
+    "input",
+    function() {
+
+      const validLength =
+        this.value.length === 8;
+
+      redeemCodeButtonCode29.disabled =
+        !validLength;
+
+      redeemCodeButtonCode29.style.opacity =
+        validLength ? "1" : "0.55";
+    }
+  );
+
+  redeemCodeButtonCode29.addEventListener(
+    "click",
+    function() {
+
+      const code =
+        activationCodeInputCode29.value.trim();
+
+      if (!/^\d{8}$/.test(code)) {
+        return;
+      }
+
+      const message = document.getElementById(
+        "subscriptionAccessMessage"
+      );
+
+      if (message) {
+        message.textContent =
+          "Code activation is not yet available. " +
+          "Please try again when secure activation is connected.";
+      }
+    }
+  );
+}
+
+/* END OF CODE 29 PART 2 */
+        
   initialiseApp();
 </script>
 
