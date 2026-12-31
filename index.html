@@ -6982,6 +6982,47 @@ if (
 }
 
 /* END OF CODE 29 PART 2 */
+  
+/* =====================================================
+   CODE 29 — PART 3
+   SUBSCRIPTION POP-UP KEYBOARD SUPPORT
+   ===================================================== */
+
+/* PRESERVE THE EXISTING MODAL OPENING FUNCTION */
+const originalShowSubscriptionModalCode29 =
+  showSubscriptionAccessModal;
+
+showSubscriptionAccessModal = function() {
+
+  originalShowSubscriptionModalCode29();
+
+  const codeInput = document.getElementById(
+    "subscriptionActivationCode"
+  );
+
+  if (codeInput) {
+    codeInput.focus();
+  }
+};
+
+/* ALLOW LEARNERS TO CLOSE THE POP-UP WITH ESCAPE */
+document.addEventListener("keydown", function(event) {
+
+  if (event.key !== "Escape") {
+    return;
+  }
+
+  const modal = document.getElementById(
+    "subscriptionAccessModal"
+  );
+
+  if (modal && modal.style.display === "flex") {
+    modal.style.display = "none";
+  }
+});
+
+/* END OF CODE 29 PART 3 */
+  
         
   initialiseApp();
 </script>
