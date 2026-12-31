@@ -7184,7 +7184,40 @@ if (subscriptionModalFocusCode29) {
   
   
   
-        
+   
+/* =====================================================
+   CODE 30 — PART 1
+   PREVENT MIXED FREE AND PAID RESOURCE ASSIGNMENTS
+   ===================================================== */
+
+const originalBuildMultiTopicCourseCode30 =
+  buildMultiTopicCourse;
+
+buildMultiTopicCourse = function(destinations) {
+
+  const hasFreePreview = destinations.some(
+    destination =>
+      destination.category === "Free Previews"
+  );
+
+  const hasPaidDestination = destinations.some(
+    destination =>
+      destination.category !== "Free Previews"
+  );
+
+  if (hasFreePreview && hasPaidDestination) {
+    throw new Error(
+      "Security notice: This resource cannot be assigned " +
+      "to both Free Previews and paid topics. Please use " +
+      "separate resources for free and paid learning materials."
+    );
+  }
+
+  return originalBuildMultiTopicCourseCode30(destinations);
+};
+
+/* END OF CODE 30 PART 1 */
+  
   initialiseApp();
 </script>
 
