@@ -3906,9 +3906,7 @@ async function loadStudentLessons() {
       return true;
     }
 
-    return getLibraryLocations(lesson).some(
-  location => location.category === "Free Previews"
-);
+    return getLibraryLocation(lesson).category === "Free Previews";
   });
 
   if (
