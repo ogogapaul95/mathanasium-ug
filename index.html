@@ -3987,15 +3987,20 @@ async function loadStudentLessons() {
       videoCard.appendChild(fullScreenButton);
       item.appendChild(videoCard);
 
-    } else {
-      const openButton = document.createElement("a");
-      openButton.href = file.signedUrl;
-      openButton.target = "_blank";
-      openButton.rel = "noopener noreferrer";
-      openButton.className = "btn btn-secondary";
-      openButton.textContent = "Open Learning Material";
+        } else {
+      const materialViewer = document.createElement("iframe");
 
-      item.appendChild(openButton);
+      materialViewer.src =
+        file.signedUrl + "#toolbar=0&navpanes=0";
+
+      materialViewer.title = "Learning Material";
+      materialViewer.width = "100%";
+      materialViewer.height = "600";
+      materialViewer.loading = "lazy";
+      materialViewer.style.border = "0";
+      materialViewer.style.borderRadius = "10px";
+
+      item.appendChild(materialViewer);
     }
 
     container.appendChild(item);
