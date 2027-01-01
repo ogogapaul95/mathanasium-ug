@@ -9070,10 +9070,10 @@ loadOwnerLessons = async function() {
   await mathnasiumOwnerOriginalLoaderFinal.apply(this, arguments);
 
   if (
-    !currentProfile ||
-    !currentProfile.is_owner
-  ) {
-    return;
+  !currentProfile ||
+  currentProfile.role !== "owner"
+) {
+  return;
   }
 
   const container = byId("ownerLessons");
