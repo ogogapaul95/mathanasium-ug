@@ -4454,10 +4454,12 @@ async function loadLibraryMaterials() {
       const video = document.createElement("video");
 
       video.className = "mathnasium-video-player";
-      video.controls = true;
-      video.playsInline = true;
-      video.preload = "metadata";
-      video.src = file.signedUrl;
+video.controls = true;
+video.controlsList = "nodownload";
+video.disablePictureInPicture = true;
+video.playsInline = true;
+video.preload = "metadata";
+video.src = file.signedUrl;
 
       item.appendChild(video);
 
