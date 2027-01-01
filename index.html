@@ -4355,9 +4355,19 @@ async function loadLibraryMaterials() {
 
   if (!container) return;
 
-  const selection = activeLibrarySelection;
+    const selection = activeLibrarySelection;
 
   if (!selection.level || !selection.category) return;
+
+  const isOwner = currentProfile?.role === "owner";
+  const isFreePreview = selection.category === "Free Previews";
+  const hasActiveSubscription =
+    learnerHasVerifiedActiveSubscriptionCode29 === true;
+
+  if (!isOwner && !isFreePreview && !hasActiveSubscription) {
+    showSubscriptionAccessModal();
+    return;
+  }
 
   container.innerHTML = `
     <h3>${escapeHtml(selection.category)}</h3>
