@@ -3891,10 +3891,33 @@ async function loadStudentLessons() {
     return;
   }
 
-  const lessons = (data || []).filter((lesson) =>
+    const allLessons = (data || []).filter((lesson) =>
     selectedCourse === "all" ||
     lesson.course === selectedCourse
   );
+
+  const isOwner = currentProfile?.role === "owner";
+
+  const hasActiveSubscription =
+    learnerHasVerifiedActiveSubscriptionCode29 === true;
+
+  const lessons = allLessons.filter((lesson) => {
+    if (isOwner || hasActiveSubscription) {
+      return true;
+    }
+
+    return getLibraryLocation(lesson).category === "Free Previews";
+  });
+
+  if (
+    !isOwner &&
+    !hasActiveSubscription &&
+    selectedCourse !== "all" &&
+    allLessons.length > 0 &&
+    lessons.length === 0
+  ) {
+    showSubscriptionAccessModal();
+  }
 
   if (!lessons.length) {
     container.innerHTML =
