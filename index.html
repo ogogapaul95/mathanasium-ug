@@ -3412,8 +3412,7 @@ byId("btnLogout").addEventListener("click", async () => {
 /* DISPLAY AUTHENTICATED USER */
 async function openUserDashboard(user) {
   try {
-    const profile = await loadProfile(user);
-    await loadLearnerSubscriptionStatusCode29(user);
+    const profile = await loadProfile(user);await loadLearnerSubscriptionStatusCode29(user);
 
     const displayName =
       user.user_metadata?.full_name ||
