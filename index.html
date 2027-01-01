@@ -8601,6 +8601,619 @@ loadLibraryMaterials = async function() {
 
 /* END MATHNASIUM UG LIBRARY REDESIGN */
   
+/* =====================================================
+   MATHNASIUM UG — OWNER LESSON MANAGEMENT
+   PART 1 OF 3 — SECTION LAYOUT AND STYLES
+===================================================== */
+
+const mathnasiumOwnerManagementStyles = document.createElement("style");
+
+mathnasiumOwnerManagementStyles.id =
+  "mathnasium-owner-management-styles";
+
+mathnasiumOwnerManagementStyles.textContent = `
+  #ownerLessons .mathnasium-owner-section {
+    background: #ffffff;
+    color: #102344;
+    border: 1px solid #dce5f0;
+    border-radius: 15px;
+    padding: 15px;
+    margin: 18px 0;
+  }
+
+  #ownerLessons .mathnasium-owner-section h3 {
+    color: #102344;
+    margin: 0 0 12px;
+  }
+
+  #ownerLessons .mathnasium-owner-upload-button {
+    width: 100%;
+    margin: 4px 0 14px;
+  }
+
+  #ownerLessons .mathnasium-owner-video-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 12px 0 20px;
+  }
+
+  #ownerLessons .mathnasium-owner-video-grid > .feature {
+    min-width: 0;
+    margin: 0 !important;
+    padding: 9px;
+    background: #f5f8fc;
+    border: 1px solid #dce5f0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  #ownerLessons .mathnasium-owner-video-grid .mathnasium-video-stage {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #071326;
+  }
+
+  #ownerLessons .mathnasium-owner-video-grid .mathnasium-video-stage video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #ownerLessons .mathnasium-owner-document-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 12px 0 20px;
+  }
+
+  #ownerLessons .mathnasium-owner-document-list > .feature {
+    background: #ffffff;
+    color: #102344;
+    border: 1px solid #cbdcf2;
+    border-left: 5px solid #3675c9;
+    border-radius: 11px;
+    padding: 13px;
+    margin: 0 !important;
+  }
+
+  #ownerLessons .mathnasium-owner-section .feature h3 {
+    overflow-wrap: anywhere;
+  }
+
+  #ownerLessons .mathnasium-owner-section .code25-topic-panel {
+    margin-top: 14px;
+  }
+
+  #ownerLessons .mathnasium-owner-section .code25-topic-destination {
+    max-width: 100%;
+  }
+
+  #ownerLessons .mathnasium-owner-pending-note {
+    background: #fff8e8;
+    color: #76520b;
+    border: 1px solid #ead39c;
+    border-radius: 9px;
+    padding: 11px;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+
+  @media (max-width: 380px) {
+    #ownerLessons .mathnasium-owner-video-grid {
+      gap: 8px;
+    }
+
+    #ownerLessons .mathnasium-owner-video-grid > .feature {
+      padding: 7px;
+    }
+  }
+`;
+
+const oldMathnasiumOwnerManagementStyles =
+  document.getElementById("mathnasium-owner-management-styles");
+
+if (oldMathnasiumOwnerManagementStyles) {
+  oldMathnasiumOwnerManagementStyles.remove();
+}
+
+document.head.appendChild(mathnasiumOwnerManagementStyles);
+
+/* END OWNER MANAGEMENT PART 1 */
+  
+/* =====================================================
+   MATHNASIUM UG — OWNER LESSON MANAGEMENT
+   PART 2 OF 3 — UPLOAD SECTIONS AND UPLOAD WINDOW
+===================================================== */
+
+let mathnasiumOwnerUploadModal = null;
+let mathnasiumOwnerUploadOriginalParent = null;
+let mathnasiumOwnerUploadOriginalNext = null;
+let mathnasiumOwnerUploadTopic = null;
+let mathnasiumOwnerUploadTitle = null;
+let mathnasiumOwnerUploadCurrentLevel = "O-Level";
+let mathnasiumOwnerUploadCurrentPaper = "";
+
+/* CREATE THE OWNER UPLOAD WINDOW */
+
+function createMathnasiumOwnerUploadModal() {
+  if (mathnasiumOwnerUploadModal) {
+    return mathnasiumOwnerUploadModal;
+  }
+
+  const uploadCard = byId("lessonCourse")?.closest(".card");
+
+  if (!uploadCard) {
+    console.error("The original owner upload form was not found.");
+    return null;
+  }
+
+  mathnasiumOwnerUploadOriginalParent = uploadCard.parentNode;
+  mathnasiumOwnerUploadOriginalNext = uploadCard.nextSibling;
+
+  const overlay = document.createElement("div");
+
+  overlay.id = "mathnasiumOwnerUploadModal";
+
+  overlay.style.cssText =
+    "display:none;position:fixed;inset:0;z-index:999990;" +
+    "background:rgba(0,0,0,.75);padding:18px;" +
+    "overflow-y:auto;align-items:center;justify-content:center;";
+
+  const windowCard = document.createElement("div");
+
+  windowCard.style.cssText =
+    "width:min(600px,100%);max-height:92vh;overflow-y:auto;" +
+    "background:#f4f7fb;border-radius:16px;padding:12px;";
+
+  const heading = document.createElement("div");
+
+  heading.style.cssText =
+    "display:flex;align-items:center;justify-content:space-between;" +
+    "gap:12px;padding:8px 5px 12px;";
+
+  mathnasiumOwnerUploadTitle = document.createElement("h3");
+  mathnasiumOwnerUploadTitle.textContent = "Upload O-Level Resource";
+  mathnasiumOwnerUploadTitle.style.cssText =
+    "color:#102344;margin:0;font-size:18px;";
+
+  const closeButton = document.createElement("button");
+
+  closeButton.type = "button";
+  closeButton.textContent = "Close";
+  closeButton.className = "btn btn-secondary";
+
+  closeButton.addEventListener("click", closeMathnasiumOwnerUpload);
+
+  heading.append(mathnasiumOwnerUploadTitle, closeButton);
+
+  const topicGroup = document.createElement("div");
+
+  topicGroup.className = "form-group";
+  topicGroup.style.cssText =
+    "background:#fff;padding:12px;border-radius:10px;margin-bottom:12px;";
+
+  const topicLabel = document.createElement("label");
+
+  topicLabel.textContent = "Upload destination topic";
+
+  mathnasiumOwnerUploadTopic = document.createElement("select");
+
+  mathnasiumOwnerUploadTopic.id = "mathnasiumOwnerUploadTopic";
+  mathnasiumOwnerUploadTopic.style.width = "100%";
+
+  topicGroup.append(topicLabel, mathnasiumOwnerUploadTopic);
+
+  const courseGroup = byId("lessonCourse").closest(".form-group");
+
+  if (courseGroup) {
+    courseGroup.style.display = "none";
+  }
+
+  windowCard.appendChild(heading);
+  windowCard.appendChild(topicGroup);
+  windowCard.appendChild(uploadCard);
+
+  overlay.appendChild(windowCard);
+  document.body.appendChild(overlay);
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) {
+      closeMathnasiumOwnerUpload();
+    }
+  });
+
+  mathnasiumOwnerUploadModal = overlay;
+
+  return overlay;
+}
+
+/* OPEN THE UPLOAD WINDOW FOR THE SELECTED SECTION */
+
+function openMathnasiumOwnerUpload(level, paper) {
+  if (!currentProfile || currentProfile.role !== "owner") {
+    alert("Only the owner can upload learning resources.");
+    return;
+  }
+
+  const modal = createMathnasiumOwnerUploadModal();
+
+  if (!modal) return;
+
+  mathnasiumOwnerUploadCurrentLevel = level;
+  mathnasiumOwnerUploadCurrentPaper = paper || "";
+
+  const courseValue =
+    "LIBRARY|" + level + "|" + (paper || "") + "|";
+
+  const courseSelect = byId("lessonCourse");
+
+  if (courseSelect) {
+    let option = Array.from(courseSelect.options)
+      .find(item => item.value === courseValue);
+
+    if (!option) {
+      option = document.createElement("option");
+      option.value = courseValue;
+      option.textContent = level + " " + (paper || "");
+      courseSelect.appendChild(option);
+    }
+
+    courseSelect.value = courseValue;
+  }
+
+  populateCode25TopicSelect(
+    level,
+    paper || "",
+    mathnasiumOwnerUploadTopic,
+    ""
+  );
+
+  if (mathnasiumOwnerUploadTitle) {
+    mathnasiumOwnerUploadTitle.textContent =
+      "Upload " + level +
+      (paper ? " — " + paper : "") +
+      " Resource";
+  }
+
+  modal.style.display = "flex";
+  document.body.style.overflow = "hidden";
+}
+
+/* CLOSE THE UPLOAD WINDOW */
+
+function closeMathnasiumOwnerUpload() {
+  if (!mathnasiumOwnerUploadModal) return;
+
+  mathnasiumOwnerUploadModal.style.display = "none";
+
+  document.body.style.overflow = "";
+
+  const uploadCard = byId("lessonCourse")?.closest(".card");
+
+  if (
+    uploadCard &&
+    mathnasiumOwnerUploadOriginalParent
+  ) {
+    if (
+      mathnasiumOwnerUploadOriginalNext &&
+      mathnasiumOwnerUploadOriginalNext.parentNode ===
+        mathnasiumOwnerUploadOriginalParent
+    ) {
+      mathnasiumOwnerUploadOriginalParent.insertBefore(
+        uploadCard,
+        mathnasiumOwnerUploadOriginalNext
+      );
+    } else {
+      mathnasiumOwnerUploadOriginalParent.appendChild(uploadCard);
+    }
+  }
+}
+
+/* END OWNER MANAGEMENT PART 2 */
+  
+/* =========================================================
+   OWNER MANAGEMENT REDESIGN — PART 3 OF 3
+   Sections, upload routing and resource arrangement
+   ========================================================= */
+
+const mathnasiumOwnerOriginalLoaderFinal = loadOwnerLessons;
+
+function getMathnasiumOwnerGroupKey(locations) {
+  if (!Array.isArray(locations) || !locations.length) return "paper2";
+
+  const location = locations[0] || {};
+  const level = String(location.level || "");
+  const paper = String(location.paper || "");
+  const category = String(location.category || "");
+
+  if (level === "O-Level") return "olevel";
+  if (level === "A-Level" && category === "Free Previews") {
+    return "previews";
+  }
+  if (level === "A-Level" && paper === "Paper 1") return "paper1";
+  if (level === "A-Level" && paper === "Paper 2") return "paper2";
+
+  return "previews";
+}
+
+function getMathnasiumOwnerDestinationText(locations) {
+  if (!Array.isArray(locations) || locations.length < 2) return "";
+
+  const extra = locations.slice(1).map(location => {
+    const parts = [
+      location.level || "",
+      location.paper || "",
+      location.category || ""
+    ].filter(Boolean);
+
+    return parts.join(" — ");
+  });
+
+  return extra.length
+    ? "Also assigned to: " + extra.join("; ")
+    : "";
+}
+
+async function formatMathnasiumOwnerResource(item, lesson) {
+  if (!item || !lesson || item.dataset.mathnasiumOwnerFormatted === "yes") {
+    return;
+  }
+
+  item.dataset.mathnasiumOwnerFormatted = "yes";
+
+  let signedUrl = "";
+
+  if (lesson.storage_path) {
+    try {
+      const result = await db.storage
+        .from("lesson-files")
+        .createSignedUrl(lesson.storage_path, 3600);
+
+      signedUrl = result?.data?.signedUrl || "";
+    } catch (error) {
+      console.error("Could not create owner resource link:", error);
+    }
+  }
+
+  const locations = getLibraryLocations(lesson) || [];
+  const extraText = getMathnasiumOwnerDestinationText(locations);
+
+  if (extraText) {
+    const note = document.createElement("p");
+    note.className = "mathnasium-owner-extra-destinations";
+    note.textContent = extraText;
+    item.appendChild(note);
+  }
+
+  if (String(lesson.kind || "").toLowerCase() === "video") {
+    item.classList.add("mathnasium-owner-video-item");
+
+    if (signedUrl) {
+      const video = document.createElement("video");
+      video.src = signedUrl;
+      video.controls = false;
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      item.insertBefore(video, item.firstChild);
+
+      if (typeof formatMathnasiumVideoCard === "function") {
+        formatMathnasiumVideoCard(item);
+      }
+    } else {
+      const note = document.createElement("p");
+      note.textContent = "Video preview unavailable. Check the stored file.";
+      item.appendChild(note);
+    }
+
+    return;
+  }
+
+  item.classList.add("mathnasium-owner-document-item");
+
+  if (signedUrl) {
+    const link = document.createElement("a");
+    link.href = signedUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.className = "btn btn-secondary";
+    link.textContent = "Open document";
+    item.appendChild(link);
+  } else {
+    const note = document.createElement("p");
+    note.textContent = "Document preview unavailable. Check the stored file.";
+    item.appendChild(note);
+  }
+}
+
+function createMathnasiumOwnerSection(key, heading, allowUpload, level, paper) {
+  const section = document.createElement("section");
+  section.className = "mathnasium-owner-section";
+  section.dataset.ownerSection = key;
+
+  const header = document.createElement("div");
+  header.className = "mathnasium-owner-section-header";
+
+  const title = document.createElement("h3");
+  title.className = "section-title";
+  title.textContent = heading;
+  header.appendChild(title);
+
+  if (allowUpload) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-secondary";
+    button.textContent = "Upload Lesson";
+    button.addEventListener("click", () => {
+      openMathnasiumOwnerUpload(level, paper);
+    });
+    header.appendChild(button);
+  }
+
+  section.appendChild(header);
+
+  const videoGrid = document.createElement("div");
+  videoGrid.className = "mathnasium-owner-video-grid";
+  section.appendChild(videoGrid);
+
+  const documentList = document.createElement("div");
+  documentList.className = "mathnasium-owner-document-list";
+  section.appendChild(documentList);
+
+  return { section, videoGrid, documentList };
+}
+
+loadOwnerLessons = async function() {
+  await mathnasiumOwnerOriginalLoaderFinal.apply(this, arguments);
+
+  if (
+    !currentProfile ||
+    !currentProfile.is_owner
+  ) {
+    return;
+  }
+
+  const container = byId("ownerLessons");
+  if (!container) return;
+
+  const cards = Array.from(
+    container.querySelectorAll(":scope > .feature")
+  );
+
+  const { data: lessons, error } = await db
+    .from("lessons")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Could not load owner lesson details:", error);
+    return;
+  }
+
+  const lessonMap = new Map(
+    (lessons || []).map(lesson => [String(lesson.id), lesson])
+  );
+
+  const groups = {
+    olevel: [],
+    paper1: [],
+    paper2: [],
+    previews: []
+  };
+
+  for (let index = 0; index < cards.length; index++) {
+    const item = cards[index];
+    const lessonId = item.dataset.code25LessonId || "";
+    const lesson =
+      lessonMap.get(String(lessonId)) ||
+      (lessons || [])[index];
+
+    if (!lesson) continue;
+
+    const locations = getLibraryLocations(lesson) || [];
+    const groupKey = getMathnasiumOwnerGroupKey(locations);
+
+    groups[groupKey].push({ item, lesson, locations });
+  }
+
+  container.innerHTML = "";
+
+  const sectionDefinitions = [
+    {
+      key: "olevel",
+      heading: "O-Level",
+      upload: true,
+      level: "O-Level",
+      paper: ""
+    },
+    {
+      key: "paper1",
+      heading: "A-Level — Paper 1",
+      upload: true,
+      level: "A-Level",
+      paper: "Paper 1"
+    },
+    {
+      key: "paper2",
+      heading: "A-Level — Paper 2",
+      upload: true,
+      level: "A-Level",
+      paper: "Paper 2"
+    },
+    {
+      key: "previews",
+      heading: "A-Level — Free Previews",
+      upload: false,
+      level: "A-Level",
+      paper: ""
+    }
+  ];
+
+  for (const definition of sectionDefinitions) {
+    const group = groups[definition.key];
+
+    const sectionParts = createMathnasiumOwnerSection(
+      definition.key,
+      definition.heading,
+      definition.upload,
+      definition.level,
+      definition.paper
+    );
+
+    container.appendChild(sectionParts.section);
+
+    if (!group.length) {
+      const empty = document.createElement("p");
+      empty.className = "mathnasium-owner-empty";
+      empty.textContent = "No resources in this section yet.";
+      sectionParts.section.appendChild(empty);
+      continue;
+    }
+
+    for (const entry of group) {
+      const { item, lesson, locations } = entry;
+
+      if (!locations.length) {
+        const note = document.createElement("p");
+        note.className = "mathnasium-owner-pending-note";
+        note.textContent =
+          "Topic destination needs review. Assign the correct topic using the controls below. This resource has not been reclassified.";
+        item.insertBefore(note, item.firstChild);
+      }
+
+      await formatMathnasiumOwnerResource(item, lesson);
+
+      if (String(lesson.kind || "").toLowerCase() === "video") {
+        sectionParts.videoGrid.appendChild(item);
+      } else {
+        sectionParts.documentList.appendChild(item);
+      }
+    }
+  }
+};
+
+/* Set the selected destination before the existing upload handler runs. */
+byId("btnUpload")?.addEventListener("click", event => {
+  const category = mathnasiumOwnerUploadTopic?.value || "";
+
+  if (!category) {
+    event.stopImmediatePropagation();
+    alert("Please select a topic destination before uploading.");
+    return;
+  }
+
+  const level = mathnasiumOwnerUploadCurrentLevel;
+  const paper = mathnasiumOwnerUploadCurrentPaper;
+
+  byId("lessonCourse").value =
+    "LIBRARY|" + level + "|" + paper + "|" + category;
+}, true);
+
+/* END OWNER MANAGEMENT PART 3 */
+        
   initialiseApp();
 </script>
 
