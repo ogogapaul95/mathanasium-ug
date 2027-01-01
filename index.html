@@ -3957,8 +3957,10 @@ async function loadStudentLessons() {
       stage.className = "mathnasium-video-stage";
 
       const video = document.createElement("video");
-      video.className = "mathnasium-video-player";
+            video.className = "mathnasium-video-player";
       video.controls = true;
+      video.controlsList = "nodownload";
+      video.disablePictureInPicture = true;
       video.playsInline = true;
       video.preload = "metadata";
       video.src = file.signedUrl;
