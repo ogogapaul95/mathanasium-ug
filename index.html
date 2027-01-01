@@ -6913,8 +6913,20 @@ function ensureSubscriptionAccessModal() {
     "subscriptionActivationCode"
   );
 
+    const codeInput = document.getElementById(
+    "subscriptionActivationCode"
+  );
+
+  const activateButton = document.getElementById(
+    "redeemSubscriptionCodeButton"
+  );
+
   codeInput.addEventListener("input", function() {
     this.value = this.value.replace(/\D/g, "").slice(0, 8);
+
+    const ready = this.value.length === 8;
+    activateButton.disabled = !ready;
+    activateButton.style.opacity = ready ? "1" : "0.55";
   });
 
   const subscribeButton = document.getElementById(
