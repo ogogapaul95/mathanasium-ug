@@ -10125,7 +10125,268 @@ byId("btnUpload")?.addEventListener("click", event => {
 })();
 
 /* END MATHNASIUM UG OWNER ANALYTICS */
-          
+   
+/* =========================================================
+   MATHNASIUM UG — OWNER DASHBOARD POLISH
+   COLLAPSIBLE SAVED TOPIC EDITORS + IMPROVED READABILITY
+   ========================================================= */
+
+(function installOwnerDashboardPolish() {
+  if (window.mathnasiumOwnerDashboardPolishInstalled) return;
+  window.mathnasiumOwnerDashboardPolishInstalled = true;
+
+  /* IMPROVE DASHBOARD TEXT CONTRAST */
+
+  const style = document.createElement("style");
+  style.id = "mathnasiumOwnerDashboardPolishStyles";
+
+  style.textContent = `
+    /* ANALYTICS STATISTICS */
+
+    #mathnasiumOwnerAnalytics .ma-stat-label {
+      color: #263957 !important;
+      opacity: 1 !important;
+      font-weight: 700 !important;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-stat-value {
+      color: #8a6415 !important;
+      font-weight: 850 !important;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-stat-description {
+      color: #465875 !important;
+      opacity: 1 !important;
+    }
+
+    /* ANALYTICS HEADINGS */
+
+    #mathnasiumOwnerAnalytics .ma-panel h3 {
+      color: #102344 !important;
+      font-weight: 800 !important;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-muted {
+      color: #465875 !important;
+      opacity: 1 !important;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-bar-heading {
+      color: #263957 !important;
+      font-weight: 600 !important;
+    }
+
+    #mathnasiumOwnerAnalytics table th {
+      color: #102344 !important;
+      font-weight: 800 !important;
+    }
+
+    #mathnasiumOwnerAnalytics table td {
+      color: #263957 !important;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-status {
+      color: #344967 !important;
+      opacity: 1 !important;
+    }
+
+    /* EXISTING OWNER DASHBOARD */
+
+    #ownerView .section-title,
+    #ownerView h2,
+    #ownerView h3,
+    #ownerView h4 {
+      color: #102344 !important;
+    }
+
+    #ownerView p.muted,
+    #ownerView .muted {
+      color: #465875 !important;
+      opacity: 1 !important;
+    }
+
+    #ownerView .feature strong {
+      color: #8a6415 !important;
+      font-weight: 850 !important;
+    }
+
+    /* SAVED TOPIC SUMMARY */
+
+    #ownerLessons .code25-saved-topic-summary {
+      color: #263957 !important;
+      background: #f1f5fa;
+      border-left: 4px solid #b58a27;
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin: 12px 0;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* EDIT TOPIC BUTTON */
+
+    #ownerLessons .code25-toggle-topic-editor {
+      display: block;
+      width: 100%;
+      padding: 12px 16px;
+      margin: 10px 0;
+      border: 1px solid #b58a27;
+      border-radius: 9px;
+      background: #102344;
+      color: #ffffff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #ownerLessons .code25-toggle-topic-editor:hover {
+      background: #b58a27;
+      color: #102344;
+    }
+
+    #ownerLessons .code25-topic-panel[hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 700px) {
+      #mathnasiumOwnerAnalytics .ma-stat-label,
+      #mathnasiumOwnerAnalytics .ma-stat-description {
+        font-size: 12px;
+      }
+
+      #ownerLessons .code25-saved-topic-summary {
+        font-size: 12px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  /* COLLAPSE SAVED TOPIC EDITORS */
+
+  const previousOwnerLoaderForPolish = loadOwnerLessons;
+
+  loadOwnerLessons = async function() {
+    const result = await previousOwnerLoaderForPolish.apply(
+      this,
+      arguments
+    );
+
+    if (
+      !currentProfile ||
+      currentProfile.role !== "owner"
+    ) {
+      return result;
+    }
+
+    const items = document.querySelectorAll(
+      "#ownerLessons .feature"
+    );
+
+    items.forEach(item => {
+      const panel = item.querySelector(
+        ".code25-topic-panel"
+      );
+
+      if (!panel) return;
+
+      const rows = panel.querySelector(
+        ".code25-topic-rows"
+      );
+
+      if (!rows) return;
+
+      /* READ THE SAVED TOPIC DESTINATIONS */
+
+      const destinations = Array.from(
+        rows.querySelectorAll(
+          ".code25-topic-destination"
+        )
+      ).map(row => {
+        const selects = row.querySelectorAll("select");
+
+        return {
+          level: selects[0]?.value || "",
+          paper: selects[1]?.value || "",
+          category: selects[2]?.value || ""
+        };
+      });
+
+      /* DISPLAY THE SAVED TOPICS */
+
+      let summary = item.querySelector(
+        ".code25-saved-topic-summary"
+      );
+
+      if (!summary) {
+        summary = document.createElement("p");
+        summary.className = "code25-saved-topic-summary";
+
+        item.insertBefore(summary, panel);
+      }
+
+      const savedLabels = destinations.map(destination =>
+        [
+          destination.level,
+          destination.paper,
+          destination.category
+        ].filter(Boolean).join(" · ")
+      );
+
+      summary.textContent = savedLabels.length
+        ? "Saved under: " + savedLabels.join(" | ")
+        : "Topic destinations are ready to edit.";
+
+      /* CREATE THE EDIT / COLLAPSE BUTTON */
+
+      let toggleButton = item.querySelector(
+        ".code25-toggle-topic-editor"
+      );
+
+      if (!toggleButton) {
+        toggleButton = document.createElement("button");
+
+        toggleButton.type = "button";
+        toggleButton.className =
+          "code25-toggle-topic-editor";
+
+        item.insertBefore(toggleButton, panel);
+
+        toggleButton.addEventListener("click", () => {
+          panel.hidden = !panel.hidden;
+
+          toggleButton.textContent = panel.hidden
+            ? "Edit Topic Assignments"
+            : "Close Topic Editor";
+
+          toggleButton.setAttribute(
+            "aria-expanded",
+            String(!panel.hidden)
+          );
+        });
+      }
+
+      /* EVERY RELOADED SAVED RESOURCE STARTS COLLAPSED */
+
+      panel.hidden = true;
+
+      toggleButton.textContent =
+        "Edit Topic Assignments";
+
+      toggleButton.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+    });
+
+    return result;
+  };
+
+})();
+
+/* END MATHNASIUM UG OWNER DASHBOARD POLISH */
+  
   initialiseApp();
 </script>
 
