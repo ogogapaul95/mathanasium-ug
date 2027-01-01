@@ -4483,16 +4483,20 @@ video.src = file.signedUrl;
 
       item.appendChild(fullScreenButton);
 
-    } else {
-      const openButton = document.createElement("a");
+        } else {
+      const materialViewer = document.createElement("iframe");
 
-      openButton.href = file.signedUrl;
-      openButton.target = "_blank";
-      openButton.rel = "noopener noreferrer";
-      openButton.className = "btn btn-secondary";
-      openButton.textContent = "Open Learning Material";
+      materialViewer.src =
+        file.signedUrl + "#toolbar=0&navpanes=0";
 
-      item.appendChild(openButton);
+      materialViewer.title = "Learning Material";
+      materialViewer.width = "100%";
+      materialViewer.height = "600";
+      materialViewer.loading = "lazy";
+      materialViewer.style.border = "0";
+      materialViewer.style.borderRadius = "10px";
+
+      item.appendChild(materialViewer);
     }
 
     container.appendChild(item);
