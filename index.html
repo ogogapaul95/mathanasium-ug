@@ -3211,13 +3211,8 @@ function escapeHtml(value) {
     "'": "&#039;"
   })[char]);
 }
-
 /* LOAD USER PROFILE */
-async function openUserDashboard(user) {
-  try {
-    const profile = await loadProfile(user);
-
-    await loadLearnerSubscriptionStatusCode29(user); {
+async function loadProfile(user) {
   const { data, error } = await db
     .from("profiles")
     .select("id, role")
@@ -3231,32 +3226,6 @@ async function openUserDashboard(user) {
   currentProfile = data;
 
   return data;
-}
-/* LOAD SAVED LEARNER SUBSCRIPTION */
-async function loadLearnerSubscriptionStatusCode29(user) {
-
-  learnerHasVerifiedActiveSubscriptionCode29 = false;
-
-  if (!user?.id || currentProfile?.role === "owner") {
-    return;
-  }
-
-  const { data, error } = await db
-    .from("subscriptions")
-    .select("expires_at")
-    .eq("user_id", user.id)
-    .gt("expires_at", new Date().toISOString())
-    .order("expires_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (error) throw error;
-
-  learnerHasVerifiedActiveSubscriptionCode29 =
-    Boolean(
-      data &&
-      Date.parse(data.expires_at) > Date.now()
-    );
 }
 /* SIGN UP */
 byId("btnSignUp").addEventListener("click", async () => {
