@@ -7568,6 +7568,412 @@ buildMultiTopicCourse = function(destinations) {
 
 /* END OWNER ACTIVATION CODE GENERATOR */
 
+/* =====================================================
+   MATHNASIUM UG — LEARNER ACTIVITY TRACKING
+   ===================================================== */
+
+let mathnasiumAnalyticsSessionId = null;
+let mathnasiumAnalyticsUserId = null;
+let mathnasiumAnalyticsStartedSessionId = null;
+let mathnasiumAnalyticsStartPromise = null;
+const mathnasiumVideoTrackers = new Set();
+
+function getMathnasiumAnalyticsSessionId(userId) {
+  const storageKey = "mathnasiumAnalyticsSession";
+
+  if (
+    mathnasiumAnalyticsSessionId &&
+    mathnasiumAnalyticsUserId === userId
+  ) {
+    return mathnasiumAnalyticsSessionId;
+  }
+
+  try {
+    const saved = JSON.parse(
+      sessionStorage.getItem(storageKey) || "null"
+    );
+
+    if (saved && saved.userId === userId && saved.sessionId) {
+      mathnasiumAnalyticsSessionId = saved.sessionId;
+      mathnasiumAnalyticsUserId = userId;
+      return saved.sessionId;
+    }
+  } catch (error) {
+    console.warn("Analytics session storage is unavailable.", error);
+  }
+
+  const newId = crypto.randomUUID();
+
+  mathnasiumAnalyticsSessionId = newId;
+  mathnasiumAnalyticsUserId = userId;
+
+  try {
+    sessionStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        userId: userId,
+        sessionId: newId
+      })
+    );
+  } catch (error) {
+    console.warn("Analytics session could not be saved locally.", error);
+  }
+
+  return newId;
+}
+
+async function recordMathnasiumActivity(
+  eventType,
+  lessonId = null,
+  activeSeconds = 0
+) {
+  if (!currentUser?.id || currentProfile?.role === "owner") {
+    return false;
+  }
+
+  const sessionId =
+    getMathnasiumAnalyticsSessionId(currentUser.id);
+
+  const { error } = await db
+    .from("learning_activity")
+    .insert({
+      user_id: currentUser.id,
+      session_id: sessionId,
+      lesson_id: lessonId,
+      event_type: eventType,
+      active_seconds: activeSeconds
+    });
+
+  if (error) {
+    console.warn(
+      "Learner activity was not recorded:",
+      error.message
+    );
+    return false;
+  }
+
+  return true;
+}
+
+async function startMathnasiumAnalyticsSession() {
+  if (!currentUser?.id || currentProfile?.role === "owner") {
+    return;
+  }
+
+  if (mathnasiumAnalyticsStartPromise) {
+    await mathnasiumAnalyticsStartPromise;
+    return;
+  }
+
+  const sessionId =
+    getMathnasiumAnalyticsSessionId(currentUser.id);
+
+  const startedKey =
+    "mathnasiumAnalyticsStarted_" + sessionId;
+
+  if (mathnasiumAnalyticsStartedSessionId === sessionId) {
+    return;
+  }
+
+  try {
+    if (sessionStorage.getItem(startedKey) === "yes") {
+      mathnasiumAnalyticsStartedSessionId = sessionId;
+      return;
+    }
+  } catch (error) {
+    console.warn("Analytics session status could not be read.", error);
+  }
+
+  mathnasiumAnalyticsStartPromise = (async () => {
+    const saved = await recordMathnasiumActivity("session_started");
+
+    if (saved) {
+      mathnasiumAnalyticsStartedSessionId = sessionId;
+
+      try {
+        sessionStorage.setItem(startedKey, "yes");
+      } catch (error) {
+        console.warn(
+          "Analytics session status could not be saved.",
+          error
+        );
+      }
+    }
+  })();
+
+  try {
+    await mathnasiumAnalyticsStartPromise;
+  } finally {
+    mathnasiumAnalyticsStartPromise = null;
+  }
+}
+
+function stopMathnasiumVideoTrackers() {
+  mathnasiumVideoTrackers.forEach(tracker => {
+    tracker.stop();
+  });
+
+  mathnasiumVideoTrackers.clear();
+}
+
+function attachMathnasiumVideoTracking(video, lessonId) {
+  if (video.dataset.mathnasiumAnalyticsBound === "yes") {
+    return;
+  }
+
+  video.dataset.mathnasiumAnalyticsBound = "yes";
+
+  let openedRecorded = false;
+  let accumulatedSeconds = 0;
+  let lastTick = 0;
+  let timer = null;
+
+  const flush = async () => {
+    const seconds = Math.min(
+      300,
+      Math.floor(accumulatedSeconds)
+    );
+
+    if (seconds < 1) return;
+
+    accumulatedSeconds -= seconds;
+
+    const saved = await recordMathnasiumActivity(
+      "active_time",
+      lessonId,
+      seconds
+    );
+
+    if (!saved) {
+      accumulatedSeconds += seconds;
+    }
+  };
+
+  const tick = () => {
+    if (
+      video.paused ||
+      video.ended ||
+      document.visibilityState !== "visible"
+    ) {
+      stop();
+      return;
+    }
+
+    const now = Date.now();
+
+    const elapsed = lastTick
+      ? Math.min(5, Math.floor((now - lastTick) / 1000))
+      : 0;
+
+    lastTick = now;
+
+    if (elapsed > 0) {
+      accumulatedSeconds += elapsed;
+    }
+
+    if (accumulatedSeconds >= 15) {
+      flush();
+    }
+  };
+
+  const start = () => {
+    if (
+      video.paused ||
+      video.ended ||
+      document.visibilityState !== "visible"
+    ) {
+      return;
+    }
+
+    if (!openedRecorded) {
+      openedRecorded = true;
+
+      recordMathnasiumActivity(
+        "lesson_opened",
+        lessonId
+      );
+    }
+
+    if (timer) return;
+
+    lastTick = Date.now();
+    timer = setInterval(tick, 5000);
+  };
+
+  const stop = () => {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+
+    lastTick = 0;
+    flush();
+  };
+
+  video.addEventListener("playing", start);
+  video.addEventListener("pause", stop);
+  video.addEventListener("waiting", stop);
+  video.addEventListener("ended", stop);
+  video.addEventListener("error", stop);
+
+  const tracker = {
+    stop: stop,
+    video: video
+  };
+
+  mathnasiumVideoTrackers.add(tracker);
+
+  if (!video.paused) {
+    start();
+  }
+}
+
+/* RECORD A LEARNER SESSION AFTER SUCCESSFUL LOGIN */
+
+const originalOpenUserDashboardAnalytics =
+  openUserDashboard;
+
+openUserDashboard = async function(user) {
+  await originalOpenUserDashboardAnalytics(user);
+
+  if (
+    currentUser?.id === user?.id &&
+    currentProfile?.role !== "owner"
+  ) {
+    await startMathnasiumAnalyticsSession();
+  }
+};
+
+/* CONNECT TRACKING TO THE FINAL ACTIVE LIBRARY VIEWER */
+
+const originalLoadLibraryMaterialsAnalytics =
+  loadLibraryMaterials;
+
+loadLibraryMaterials = async function() {
+  stopMathnasiumVideoTrackers();
+
+  await originalLoadLibraryMaterialsAnalytics.apply(
+    this,
+    arguments
+  );
+
+  if (
+    !currentUser?.id ||
+    currentProfile?.role === "owner"
+  ) {
+    return;
+  }
+
+  const selection = activeLibrarySelection;
+
+  if (!selection?.level || !selection?.category) {
+    return;
+  }
+
+  const { data, error } = await db
+    .from("lessons")
+    .select("id, course")
+    .order("created_at", { ascending: false });
+
+  if (error || !data) {
+    if (error) {
+      console.warn(
+        "Analytics could not match library resources:",
+        error.message
+      );
+    }
+
+    return;
+  }
+
+  const visibleLessons = data.filter(lesson =>
+    getLibraryLocations(lesson).some(location =>
+      location.level === selection.level &&
+      location.paper === selection.paper &&
+      location.category === selection.category
+    )
+  );
+
+  const cards = document.querySelectorAll(
+    "#libraryMainContent .library-topic-card"
+  );
+
+  cards.forEach((card, index) => {
+    const lesson = visibleLessons[index];
+
+    if (!lesson) return;
+
+    const lessonId = lesson.id;
+    const video = card.querySelector("video");
+
+    if (video) {
+      attachMathnasiumVideoTracking(video, lessonId);
+      return;
+    }
+
+    const openLink = card.querySelector(
+      'a[target="_blank"]'
+    );
+
+    if (
+      openLink &&
+      openLink.dataset.mathnasiumAnalyticsBound !== "yes"
+    ) {
+      openLink.dataset.mathnasiumAnalyticsBound = "yes";
+
+      openLink.addEventListener("click", () => {
+        recordMathnasiumActivity(
+          "lesson_opened",
+          lessonId
+        );
+      });
+    }
+  });
+};
+
+/* PAUSE TIME TRACKING WHEN THE LEARNER LEAVES THE PAGE */
+
+document.addEventListener("visibilitychange", () => {
+  mathnasiumVideoTrackers.forEach(tracker => {
+    if (document.visibilityState === "hidden") {
+      tracker.stop();
+    } else if (
+      !tracker.video.paused &&
+      !tracker.video.ended
+    ) {
+      tracker.video.dispatchEvent(
+        new Event("playing")
+      );
+    }
+  });
+});
+
+/* RESET THE TRACKING SESSION AFTER SIGN OUT */
+
+db.auth.onAuthStateChange(event => {
+  if (event === "SIGNED_OUT") {
+    stopMathnasiumVideoTrackers();
+
+    mathnasiumAnalyticsSessionId = null;
+    mathnasiumAnalyticsUserId = null;
+    mathnasiumAnalyticsStartedSessionId = null;
+    mathnasiumAnalyticsStartPromise = null;
+
+    try {
+      sessionStorage.removeItem(
+        "mathnasiumAnalyticsSession"
+      );
+    } catch (error) {
+      console.warn(
+        "Analytics session could not be cleared.",
+        error
+      );
+    }
+  }
+});
+
+/* END MATHNASIUM UG — LEARNER ACTIVITY TRACKING */
+      
   initialiseApp();
 </script>
 
