@@ -2,7 +2,10 @@
 name: Deploy Correct Redemption Function
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - redesign-navy-gold
+
 
 permissions:
   contents: read
