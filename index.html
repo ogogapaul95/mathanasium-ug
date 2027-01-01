@@ -9213,7 +9213,919 @@ byId("btnUpload")?.addEventListener("click", event => {
 }, true);
 
 /* END OWNER MANAGEMENT PART 3 */
-        
+   
+/* =========================================================
+   MATHNASIUM UG — OWNER ANALYTICS DASHBOARD
+   ========================================================= */
+
+(function installMathnasiumOwnerAnalytics() {
+  if (window.mathnasiumOwnerAnalyticsInstalled) return;
+  window.mathnasiumOwnerAnalyticsInstalled = true;
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #mathnasiumOwnerAnalytics {
+      margin-top: 24px;
+      color: var(--text, #172033);
+    }
+
+    #mathnasiumOwnerAnalytics .ma-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-stat {
+      min-width: 0;
+      padding: 17px;
+      border-radius: 14px;
+      border: 1px solid rgba(180, 150, 75, .28);
+      background: var(--card, #fff);
+    }
+
+    #mathnasiumOwnerAnalytics .ma-stat-label {
+      font-size: 12px;
+      opacity: .72;
+      margin-bottom: 8px;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-stat-value {
+      font-size: 25px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-stat-description {
+      font-size: 11px;
+      opacity: .65;
+      margin-top: 6px;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-panel {
+      padding: 18px;
+      margin: 16px 0;
+      border-radius: 15px;
+      border: 1px solid rgba(180, 150, 75, .25);
+      background: var(--card, #fff);
+      min-width: 0;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-panel h3 {
+      margin: 0 0 14px;
+      font-size: 16px;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-panel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #mathnasiumOwnerAnalytics table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    #mathnasiumOwnerAnalytics th,
+    #mathnasiumOwnerAnalytics td {
+      padding: 10px 9px;
+      text-align: left;
+      border-bottom: 1px solid rgba(120, 120, 120, .16);
+      vertical-align: top;
+    }
+
+    #mathnasiumOwnerAnalytics th {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-bar-row {
+      margin: 13px 0;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-bar-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-bar-track {
+      height: 9px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(120, 120, 120, .16);
+    }
+
+    #mathnasiumOwnerAnalytics .ma-bar-fill {
+      height: 100%;
+      border-radius: 20px;
+      background: #c49a36;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-muted {
+      opacity: .68;
+      font-size: 12px;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-refresh {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 15px;
+      background: #c49a36;
+      color: #172033;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #mathnasiumOwnerAnalytics .ma-status {
+      font-size: 12px;
+      margin-left: 10px;
+      opacity: .7;
+    }
+
+    @media (max-width: 700px) {
+      #mathnasiumOwnerAnalytics .ma-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+
+      #mathnasiumOwnerAnalytics .ma-stat {
+        padding: 12px;
+      }
+
+      #mathnasiumOwnerAnalytics .ma-stat-value {
+        font-size: 21px;
+      }
+
+      #mathnasiumOwnerAnalytics .ma-panel {
+        padding: 13px;
+      }
+
+      #mathnasiumOwnerAnalytics .ma-panel-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      #mathnasiumOwnerAnalytics th,
+      #mathnasiumOwnerAnalytics td {
+        padding: 8px 7px;
+        font-size: 12px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  function maElement(tag, className, content) {
+    const element = document.createElement(tag);
+
+    if (className) {
+      element.className = className;
+    }
+
+    if (content !== undefined && content !== null) {
+      element.textContent = String(content);
+    }
+
+    return element;
+  }
+
+  function maFormatDate(value) {
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return "—";
+    }
+
+    return date.toLocaleString();
+  }
+
+  function maFormatDuration(seconds) {
+    const total = Math.max(0, Number(seconds) || 0);
+
+    if (total < 60) {
+      return `${Math.round(total)} sec`;
+    }
+
+    const minutes = Math.floor(total / 60);
+    const remainingSeconds = Math.round(total % 60);
+
+    if (minutes < 60) {
+      return `${minutes} min ${remainingSeconds} sec`;
+    }
+
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+
+    return `${hours} hr ${remainingMinutes} min`;
+  }
+
+  function maAddStat(grid, heading, value, description) {
+    const card = maElement("div", "ma-stat");
+
+    card.appendChild(
+      maElement("div", "ma-stat-label", heading)
+    );
+
+    card.appendChild(
+      maElement("div", "ma-stat-value", value)
+    );
+
+    card.appendChild(
+      maElement("div", "ma-stat-description", description)
+    );
+
+    grid.appendChild(card);
+  }
+
+  function maAddBarList(container, entries) {
+    container.innerHTML = "";
+
+    if (!entries || !entries.length) {
+      container.appendChild(
+        maElement("p", "ma-muted", "No activity recorded yet.")
+      );
+      return;
+    }
+
+    const maximum = Math.max(
+      1,
+      ...entries.map(entry => Number(entry.value) || 0)
+    );
+
+    entries.forEach(entry => {
+      const row = maElement("div", "ma-bar-row");
+      const heading = maElement("div", "ma-bar-heading");
+
+      heading.appendChild(
+        maElement("span", "", entry.label || "Unknown")
+      );
+
+      heading.appendChild(
+        maElement("strong", "", entry.value || 0)
+      );
+
+      const track = maElement("div", "ma-bar-track");
+      const fill = maElement("div", "ma-bar-fill");
+
+      const percentage = Math.max(
+        0,
+        Math.min(
+          100,
+          ((Number(entry.value) || 0) / maximum) * 100
+        )
+      );
+
+      fill.style.width = `${percentage}%`;
+
+      track.appendChild(fill);
+      row.appendChild(heading);
+      row.appendChild(track);
+      container.appendChild(row);
+    });
+  }
+
+/* END OWNER ANALYTICS PART 1 */
+     
+  function maCreateDashboard() {
+    let panel = document.getElementById("mathnasiumOwnerAnalytics");
+
+    if (panel) return panel;
+
+    panel = maElement("section", "");
+    panel.id = "mathnasiumOwnerAnalytics";
+
+    const heading = maElement("h2", "", "Learning Analytics");
+    heading.style.marginBottom = "8px";
+
+    const intro = maElement(
+      "p",
+      "ma-muted",
+      "Live learning activity, learner engagement, popular lessons and subscription performance."
+    );
+
+    const controls = maElement("div", "");
+    controls.style.margin = "16px 0";
+
+    const refresh = maElement(
+      "button",
+      "ma-refresh",
+      "Refresh Analytics"
+    );
+
+    refresh.type = "button";
+    refresh.addEventListener("click", () => {
+      loadMathnasiumOwnerAnalytics();
+    });
+
+    const status = maElement(
+      "span",
+      "ma-status",
+      "Waiting for data..."
+    );
+    status.id = "maAnalyticsStatus";
+
+    controls.appendChild(refresh);
+    controls.appendChild(status);
+
+    const stats = maElement("div", "ma-stat-grid");
+    stats.id = "maAnalyticsStats";
+
+    const activityPanel = maElement("div", "ma-panel");
+    activityPanel.appendChild(
+      maElement("h3", "", "Learning Activity Overview")
+    );
+
+    const activityGrid = maElement("div", "ma-panel-grid");
+    const activitySummary = maElement("div", "");
+    const activityBars = maElement("div", "");
+
+    activitySummary.id = "maActivitySummary";
+    activityBars.id = "maActivityBars";
+
+    activityGrid.appendChild(activitySummary);
+    activityGrid.appendChild(activityBars);
+    activityPanel.appendChild(activityGrid);
+
+    const popularPanel = maElement("div", "ma-panel");
+    popularPanel.appendChild(
+      maElement("h3", "", "Most Opened Lessons")
+    );
+
+    const popularList = maElement("div", "");
+    popularList.id = "maPopularLessons";
+    popularPanel.appendChild(popularList);
+
+    const trendingPanel = maElement("div", "ma-panel");
+    trendingPanel.appendChild(
+      maElement("h3", "", "Trending Topics")
+    );
+
+    const trendingList = maElement("div", "");
+    trendingList.id = "maTrendingTopics";
+    trendingPanel.appendChild(trendingList);
+
+    const subscriptionPanel = maElement("div", "ma-panel");
+    subscriptionPanel.appendChild(
+      maElement("h3", "", "Subscription Summary")
+    );
+
+    const subscriptionSummary = maElement("div", "");
+    subscriptionSummary.id = "maSubscriptionSummary";
+    subscriptionPanel.appendChild(subscriptionSummary);
+
+    const recentPanel = maElement("div", "ma-panel");
+    recentPanel.appendChild(
+      maElement("h3", "", "Recent Learner Activity")
+    );
+
+    const tableWrap = maElement("div", "ma-table-wrap");
+    const table = maElement("table", "");
+    const tableHead = maElement("thead", "");
+    const headerRow = maElement("tr", "");
+
+    [
+      "Learner",
+      "Activity",
+      "Lesson",
+      "Time",
+      "Recorded"
+    ].forEach(label => {
+      headerRow.appendChild(
+        maElement("th", "", label)
+      );
+    });
+
+    tableHead.appendChild(headerRow);
+
+    const tableBody = maElement("tbody", "");
+    tableBody.id = "maRecentActivityRows";
+
+    table.appendChild(tableHead);
+    table.appendChild(tableBody);
+    tableWrap.appendChild(table);
+    recentPanel.appendChild(tableWrap);
+
+    panel.appendChild(heading);
+    panel.appendChild(intro);
+    panel.appendChild(controls);
+    panel.appendChild(stats);
+    panel.appendChild(activityPanel);
+    panel.appendChild(popularPanel);
+    panel.appendChild(trendingPanel);
+    panel.appendChild(subscriptionPanel);
+    panel.appendChild(recentPanel);
+
+    const overview = document.getElementById("ownerOverview");
+
+    if (overview && overview.parentNode) {
+      overview.parentNode.insertBefore(
+        panel,
+        overview.nextSibling
+      );
+    } else {
+      const ownerView = document.getElementById("ownerView");
+
+      if (ownerView) {
+        ownerView.appendChild(panel);
+      }
+    }
+
+    return panel;
+  }
+
+  async function loadMathnasiumOwnerAnalytics() {
+    if (
+      !currentProfile ||
+      currentProfile.role !== "owner"
+    ) {
+      return;
+    }
+
+    const panel = maCreateDashboard();
+
+    const status = document.getElementById(
+      "maAnalyticsStatus"
+    );
+
+    const setStatus = message => {
+      if (status) status.textContent = message;
+    };
+
+    setStatus("Loading analytics...");
+
+    try {
+      const results = await Promise.all([
+        db
+          .from("learning_activity")
+          .select(
+            "user_id,session_id,lesson_id,event_type,active_seconds,created_at"
+          )
+          .order("created_at", { ascending: false })
+          .limit(5000),
+
+        db
+          .from("lessons")
+          .select("id,title,course,kind"),
+
+        db
+          .from("profiles")
+          .select("id,role"),
+
+        db
+          .from("subscriptions")
+          .select("user_id,expires_at")
+      ]);
+
+      const activityResult = results[0];
+      const lessonsResult = results[1];
+      const profilesResult = results[2];
+      const subscriptionsResult = results[3];
+
+      if (activityResult.error) {
+        throw activityResult.error;
+      }
+
+      if (lessonsResult.error) {
+        throw lessonsResult.error;
+      }
+
+      const activities = activityResult.data || [];
+      const lessons = lessonsResult.data || [];
+
+      const profiles = profilesResult.error
+        ? []
+        : (profilesResult.data || []);
+
+      const subscriptions = subscriptionsResult.error
+        ? []
+        : (subscriptionsResult.data || []);
+
+      const lessonMap = new Map(
+        lessons.map(lesson => [
+          lesson.id,
+          lesson
+        ])
+      );
+
+      const now = Date.now();
+      const sevenDaysAgo = now - (7 * 24 * 60 * 60 * 1000);
+
+      const learnerIds = new Set();
+      const recentLearners = new Set();
+      const sessionIds = new Set();
+
+      const openedCounts = new Map();
+      const topicCounts = new Map();
+
+      let totalActiveSeconds = 0;
+      let lessonOpens = 0;
+      let sessionStarts = 0;
+
+      activities.forEach(activity => {
+        if (activity.user_id) {
+          learnerIds.add(activity.user_id);
+
+          if (
+            new Date(activity.created_at).getTime() >=
+            sevenDaysAgo
+          ) {
+            recentLearners.add(activity.user_id);
+          }
+        }
+
+        if (activity.session_id) {
+          sessionIds.add(activity.session_id);
+        }
+
+        if (activity.event_type === "session_started") {
+          sessionStarts++;
+        }
+
+        if (activity.event_type === "lesson_opened") {
+          lessonOpens++;
+
+          if (activity.lesson_id) {
+            openedCounts.set(
+              activity.lesson_id,
+              (openedCounts.get(activity.lesson_id) || 0) + 1
+            );
+          }
+        }
+
+        if (activity.event_type === "active_time") {
+          totalActiveSeconds +=
+            Number(activity.active_seconds) || 0;
+        }
+      });
+
+      const activeSubscriptions = subscriptions.filter(
+        subscription =>
+          subscription.expires_at &&
+          new Date(subscription.expires_at).getTime() > now
+      );
+
+      const expiredSubscriptions = subscriptions.filter(
+        subscription =>
+          subscription.expires_at &&
+          new Date(subscription.expires_at).getTime() <= now
+      );
+
+/* END OWNER ANALYTICS PART 2 */
+                 
+  
+      const learnerCount = profiles.filter(
+        profile => profile.role === "learner"
+      ).length;
+
+      const topLessons = [...openedCounts.entries()]
+        .map(([lessonId, count]) => ({
+          lesson: lessonMap.get(lessonId),
+          value: count
+        }))
+        .filter(item => item.lesson)
+        .sort((a, b) => b.value - a.value);
+
+      const topicCountsByName = new Map();
+
+      topLessons.forEach(item => {
+        const topic = item.lesson.course || "Other";
+
+        topicCountsByName.set(
+          topic,
+          (topicCountsByName.get(topic) || 0) + item.value
+        );
+      });
+
+      const trendingTopics = [...topicCountsByName.entries()]
+        .map(([label, value]) => ({ label, value }))
+        .sort((a, b) => b.value - a.value);
+
+      const stats = document.getElementById("maAnalyticsStats");
+
+      if (stats) {
+        stats.innerHTML = "";
+
+        maAddStat(
+          stats,
+          "Registered Learners",
+          learnerCount,
+          "Learner accounts"
+        );
+
+        maAddStat(
+          stats,
+          "Learners With Activity",
+          learnerIds.size,
+          "Learners recorded in the activity log"
+        );
+
+        maAddStat(
+          stats,
+          "Active This Week",
+          recentLearners.size,
+          "Learners active in the last 7 days"
+        );
+
+        maAddStat(
+          stats,
+          "Learning Sessions",
+          sessionIds.size,
+          "Distinct recorded sessions"
+        );
+
+        maAddStat(
+          stats,
+          "Lessons Opened",
+          lessonOpens,
+          "Recorded lesson openings"
+        );
+
+        maAddStat(
+          stats,
+          "Active Learning Time",
+          maFormatDuration(totalActiveSeconds),
+          "Recorded video learning time"
+        );
+
+        maAddStat(
+          stats,
+          "Active Subscriptions",
+          activeSubscriptions.length,
+          "Subscriptions not yet expired"
+        );
+
+        maAddStat(
+          stats,
+          "Expired Subscriptions",
+          expiredSubscriptions.length,
+          "Subscriptions past their expiry date"
+        );
+      }
+
+      const activitySummary = document.getElementById(
+        "maActivitySummary"
+      );
+
+      if (activitySummary) {
+        activitySummary.innerHTML = "";
+
+        [
+          ["Recorded session starts", sessionStarts],
+          ["Recorded lesson openings", lessonOpens],
+          ["Learners with recorded activity", learnerIds.size],
+          ["Learners active in the last 7 days", recentLearners.size],
+          ["Total recorded learning time", maFormatDuration(totalActiveSeconds)]
+        ].forEach(([label, value]) => {
+          const row = maElement("p", "");
+
+          row.style.margin = "10px 0";
+          row.appendChild(
+            maElement("strong", "", `${label}: `)
+          );
+          row.appendChild(
+            document.createTextNode(String(value))
+          );
+
+          activitySummary.appendChild(row);
+        });
+      }
+
+      const activityBars = document.getElementById(
+        "maActivityBars"
+      );
+
+      if (activityBars) {
+        maAddBarList(activityBars, [
+          { label: "Session starts", value: sessionStarts },
+          { label: "Lesson openings", value: lessonOpens },
+          { label: "Active learners", value: learnerIds.size },
+          { label: "Active this week", value: recentLearners.size }
+        ]);
+      }
+
+      const popularList = document.getElementById(
+        "maPopularLessons"
+      );
+
+      if (popularList) {
+        maAddBarList(
+          popularList,
+          topLessons.slice(0, 10).map(item => ({
+            label: item.lesson.title || "Untitled lesson",
+            value: item.value
+          }))
+        );
+      }
+
+      const trendingList = document.getElementById(
+        "maTrendingTopics"
+      );
+
+      if (trendingList) {
+        maAddBarList(
+          trendingList,
+          trendingTopics.slice(0, 10)
+        );
+      }
+
+      const subscriptionSummary = document.getElementById(
+        "maSubscriptionSummary"
+      );
+
+      if (subscriptionSummary) {
+        subscriptionSummary.innerHTML = "";
+
+        [
+          ["Active subscriptions", activeSubscriptions.length],
+          ["Expired subscriptions", expiredSubscriptions.length],
+          ["Subscription records", subscriptions.length]
+        ].forEach(([label, value]) => {
+          const row = maElement("p", "");
+
+          row.style.margin = "10px 0";
+          row.appendChild(
+            maElement("strong", "", `${label}: `)
+          );
+          row.appendChild(
+            document.createTextNode(String(value))
+          );
+
+          subscriptionSummary.appendChild(row);
+        });
+      }
+
+      const recentRows = document.getElementById(
+        "maRecentActivityRows"
+      );
+
+      if (recentRows) {
+        recentRows.innerHTML = "";
+
+        activities.slice(0, 30).forEach(activity => {
+          const row = document.createElement("tr");
+
+          const lesson = activity.lesson_id
+            ? lessonMap.get(activity.lesson_id)
+            : null;
+
+          const learner = activity.user_id
+            ? activity.user_id.slice(0, 8) + "…"
+            : "Unknown";
+
+          [
+            learner,
+            activity.event_type || "—",
+            lesson?.title || "—",
+            activity.event_type === "active_time"
+              ? maFormatDuration(activity.active_seconds)
+              : "—",
+            maFormatDate(activity.created_at)
+          ].forEach(value => {
+            row.appendChild(
+              maElement("td", "", value)
+            );
+          });
+
+          recentRows.appendChild(row);
+        });
+
+        if (!activities.length) {
+          const row = document.createElement("tr");
+          const cell = maElement(
+            "td",
+            "",
+            "No learner activity has been recorded yet."
+          );
+
+          cell.colSpan = 5;
+          row.appendChild(cell);
+          recentRows.appendChild(row);
+        }
+      }
+
+      /* Update existing owner dashboard summary fields where present. */
+
+      const updateText = (id, value) => {
+        const element = document.getElementById(id);
+
+        if (element) {
+          element.textContent = String(value);
+        }
+      };
+
+      updateText("ownerRecentlyActive", recentLearners.size);
+      updateText("ownerNewActivity", activities.length);
+      updateText("ownerLearningSessions", sessionIds.size);
+      updateText("ownerActiveSubscriptions", activeSubscriptions.length);
+      updateText("subscriptionActiveCount", activeSubscriptions.length);
+      updateText("subscriptionExpiredCount", expiredSubscriptions.length);
+
+      updateText(
+        "ownerMostViewedTopic",
+        topLessons[0]?.lesson.title || "No activity yet"
+      );
+
+      const topVideo = topLessons.find(item =>
+        /video/i.test(item.lesson.kind || "")
+      );
+
+      const topPdf = topLessons.find(item =>
+        /pdf|document/i.test(item.lesson.kind || "")
+      );
+
+      updateText(
+        "ownerMostViewedVideo",
+        topVideo?.lesson.title || "No video activity yet"
+      );
+
+      updateText(
+        "ownerMostViewedPDF",
+        topPdf?.lesson.title || "No PDF activity yet"
+      );
+
+      updateText(
+        "ownerTrendingCourse",
+        trendingTopics[0]?.label || "No activity yet"
+      );
+
+      updateText(
+        "ownerTrendingOLevel",
+        trendingTopics.find(item =>
+          /o.level/i.test(item.label)
+        )?.label || "—"
+      );
+
+      updateText(
+        "ownerTrendingALevel",
+        trendingTopics.find(item =>
+          /a.level/i.test(item.label)
+        )?.label || "—"
+      );
+
+      const errors = [
+        profilesResult.error ? "Learner account totals unavailable" : "",
+        subscriptionsResult.error ? "Subscription totals unavailable" : ""
+      ].filter(Boolean);
+
+      setStatus(
+        errors.length
+          ? `Updated with limitations: ${errors.join("; ")}.`
+          : `Updated successfully at ${new Date().toLocaleTimeString()}.`
+      );
+
+    } catch (error) {
+      console.error(
+        "Mathnasium owner analytics error:",
+        error
+      );
+
+      setStatus(
+        "Analytics could not be loaded. Please refresh and try again."
+      );
+    }
+  }
+
+  /* Load analytics after the owner dashboard loads. */
+
+  const previousOwnerLoaderForAnalytics = loadOwnerLessons;
+
+  loadOwnerLessons = async function() {
+    const result = await previousOwnerLoaderForAnalytics.apply(
+      this,
+      arguments
+    );
+
+    if (
+      currentProfile &&
+      currentProfile.role === "owner"
+    ) {
+      await loadMathnasiumOwnerAnalytics();
+    }
+
+    return result;
+  };
+
+  window.loadMathnasiumOwnerAnalytics =
+    loadMathnasiumOwnerAnalytics;
+
+})();
+
+/* END MATHNASIUM UG OWNER ANALYTICS */
+          
   initialiseApp();
 </script>
 
