@@ -1,0 +1,26 @@
+name: Deploy Redemption Function V3
+
+on:
+  push:
+    branches:
+      - redesign-navy-gold
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Deploy redemption function
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: npx --yes supabase@2.67.1 functions deploy redeem-activation-code --project-ref gvxeojmmlqfaxzmjkbzs --use-api --yes
