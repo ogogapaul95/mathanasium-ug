@@ -6953,45 +6953,71 @@ if (
   redeemCodeButtonCode29
 ) {
 
-  activationCodeInputCode29.addEventListener(
-    "input",
-    function() {
-
-      const validLength =
-        this.value.length === 8;
-
-      redeemCodeButtonCode29.disabled =
-        !validLength;
-
-      redeemCodeButtonCode29.style.opacity =
-        validLength ? "1" : "0.55";
-    }
-  );
-
   redeemCodeButtonCode29.addEventListener(
-    "click",
-    function() {
+  "click",
+  async function() {
 
-      const code =
-        activationCodeInputCode29.value.trim();
+    const code =
+      activationCodeInputCode29.value.trim();
 
-      if (!/^\d{8}$/.test(code)) {
-        return;
+    if (!/^\d{8}$/.test(code)) {
+      return;
+    }
+
+    const message = document.getElementById(
+      "subscriptionAccessMessage"
+    );
+
+    redeemCodeButtonCode29.disabled = true;
+
+    if (message) {
+      message.textContent =
+        "Verifying your activation code...";
+    }
+
+    try {
+
+      const { data, error } =
+        await db.functions.invoke(
+          "redeem-activation-code",
+          {
+            body: { code: code }
+          }
+        );
+
+      if (error) throw error;
+
+      if (!data || data.success !== true) {
+        throw new Error(
+          data?.error ||
+          "Activation could not be completed."
+        );
       }
-
-      const message = document.getElementById(
-        "subscriptionAccessMessage"
-      );
 
       if (message) {
         message.textContent =
-          "Code activation is not yet available. " +
-          "Please try again when secure activation is connected.";
+          "Success! Your subscription is now activated.";
       }
-    }
-  );
-}
 
+      activationCodeInputCode29.value = "";
+
+    } catch (error) {
+
+      console.error("Activation error:", error);
+
+      if (message) {
+        message.textContent =
+          error.message ||
+          "Activation failed. Please try again.";
+      }
+
+    } finally {
+
+      redeemCodeButtonCode29.disabled = false;
+
+    }
+  }
+);
 /* END OF CODE 29 PART 2 */
   
 /* =====================================================
